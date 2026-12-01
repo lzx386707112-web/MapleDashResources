@@ -1,6 +1,11 @@
 var status = 0;
 
 function start() {
+	 if (cm.getSkillLevel(8) > 0) {
+	 	cm.sendOk("你已经学会三宠技能，可以同时召唤3只宠物了。");
+	 	cm.dispose();
+	 	return;
+	 }
         	cm.sendYesNo("花费2000万金币，可直接学会三宠技能，是否学习？");
 	}
 
