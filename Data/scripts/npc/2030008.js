@@ -61,15 +61,8 @@ function action(mode, type, selection) {
             return;
         }
 
-        if (!(cm.isQuestStarted(100200) || cm.isQuestCompleted(100200))) {   // thanks Vcoc for finding out a need of reapproval from the masters for Zakum expeditions
-            if (cm.getPlayer().getLevel() >= 50) {  // thanks Z1peR for noticing not-so-clear unmet requirements message here.
-                cm.sendOk("小心，古老的力量并未被遗忘……如果你希望有朝一日击败#r扎昆#k，首先要获得#b首领之家议会#k的批准，然后#b面对考验#k，只有这样你才有资格进行战斗。");
-            } else {
-                cm.sendOk("小心，古老的力量并未被遗忘……");
-            }
-
-            cm.dispose();
-            return;
+        if (!(cm.isQuestStarted(100200) || cm.isQuestCompleted(100200))) {
+            cm.startQuest(100200);
         }
 
         em = cm.getEventManager("ZakumPQ");
