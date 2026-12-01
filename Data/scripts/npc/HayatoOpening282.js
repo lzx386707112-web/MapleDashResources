@@ -82,24 +82,6 @@ var chapters = [
         "[劍豪]無法施力",
         "雖然只是短暫的戰鬥，但劍豪感覺到自己的力量正漸漸恢復中，幸盛指導他再次喚醒這段期間的訓練感。",
         874010017
-    ],
-    [
-        68514,
-        "[劍豪]群雄集結",
-        "劍豪和幸盛為了去見紋櫻公主而前往楓葉丘陵，途中看見了元就和士兵遭到織田軍的忍者襲擊，然後就加入了戰鬥，之後和紋櫻公主短暫見了面。",
-        874010019
-    ],
-    [
-        68515,
-        "[劍豪]正面突破",
-        "劍豪奉紋櫻公主之命，再次突擊本能寺。",
-        874010021
-    ],
-    [
-        68516,
-        "[劍豪]深入敵陣",
-        "繼續戰鬥攻略本能寺。",
-        874010023
     ]
 ];
 var chapter = 0;
@@ -139,10 +121,14 @@ function clearStoryItem() {
 function showChapter() {
     chapter = firstUnfinished();
     if (chapter == chapters.length) {
-        firstJob();
-        clearStoryItem();
-        cm.getPlayer().saveCharToDB();
-        cm.warp(807000000, 0);
+        if (cm.getMapId() == 874010000) {
+            firstJob();
+            clearStoryItem();
+            cm.warp(807000000, 0);
+            cm.getPlayer().saveCharToDB();
+            return;
+        }
+        cm.dispose();
         return;
     }
     var current = chapters[chapter];
@@ -160,12 +146,6 @@ function showChapter() {
     }
     if (current[0] == 68513) {
         message += "\r\n\r\n確認後恢復劍豪一轉身分。可在技能視窗使用一轉技能點學習三連斬。";
-    }
-    if (current[0] == 68514) {
-        message += "\r\n\r\n文字劇情模式直接銜接這段故事，不要求練到15級，也不額外發放升級獎勵。";
-    }
-    if (current[0] == 68516) {
-        message += "\r\n\r\n確認後離開開場劇情，前往可以自由行動的楓葉丘陵。";
     }
     cm.sendNext(message);
 }
@@ -193,10 +173,16 @@ function action(mode, type, selection) {
         if (current[0] == 68512) clearStoryItem();
         if (current[0] == 68513) firstJob();
         cm.forceCompleteQuest(current[0]);
-        if (current[0] <= 68509 || current[0] == 68511 || current[0] >= 68514) {
+        if (current[0] <= 68509 || current[0] == 68511) {
             cm.setQuestProgress(current[0], "end", "2");
         }
         cm.getPlayer().saveCharToDB();
+        if (current[0] == 68513) {
+            clearStoryItem();
+            cm.warp(807000000, 0);
+            cm.getPlayer().saveCharToDB();
+            return;
+        }
     }
     showChapter();
 }

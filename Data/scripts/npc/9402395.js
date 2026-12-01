@@ -1,9 +1,9 @@
 function start() {
     var job = cm.getJobId();
-    if ((job == 4001 || job == 4100 || job == 4110 || job == 4111 || job == 4112 || job == 4113) && !cm.isQuestCompleted(68516)) {
+    if ((job == 4001 || job == 4100 || job == 4110 || job == 4111 || job == 4112 || job == 4113) && !cm.isQuestCompleted(68513)) {
         cm.openNpc(9402392, "HayatoOpening282");
         return;
     }
-    cm.sendOk("前往楓葉丘陵的道路已經開通，繼續前進吧。");
+    cm.sendOk("開場劇情已經結束，之後的故事請從任務選單確認。");
     cm.dispose();
 }
