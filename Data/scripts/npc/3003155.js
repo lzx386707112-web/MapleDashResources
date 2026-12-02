@@ -13,16 +13,12 @@ function action(mode, type, selection) {
 
     if (status == 0) {
 if (cm.getQuestStatus(-31323) == 1 && cm.getItemCount(4034954) >= 20 && cm.getItemCount(4034955) >= 20) {
-            cm.gainItem(4034954, -20);
-            cm.gainItem(4034955, -20);
-            cm.completeQuest(-31323);
+            if (!cm.completeRequiredItemQuest(-31323)) { cm.dispose(); return; }
             cm.sendOk("完成了蓝色鲸鱼山的味道<1>！");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31322) == 1 && cm.getItemCount(4034956) >= 20 && cm.getItemCount(4034957) >= 20) {
-            cm.gainItem(4034956, -20);
-            cm.gainItem(4034957, -20);
-            cm.completeQuest(-31322);
+            if (!cm.completeRequiredItemQuest(-31322)) { cm.dispose(); return; }
             cm.sendOk("完成了蓝色鲸鱼山的味道<2>！");
             cm.dispose(); return;
         }

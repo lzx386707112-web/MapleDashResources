@@ -13,27 +13,27 @@ function action(mode, type, selection) {
 
     if (status == 0) {
 if (cm.getQuestStatus(34301) == 1) {
-            cm.completeQuest(34301);
+            if (!cm.completeDataQuest(34301)) { cm.dispose(); return; }
             cm.sendOk("跟居民对话之后，发现这座城市不太正常。去问问那个少女吧。");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(34302) == 1) {
-            cm.completeQuest(34302);
+            if (!cm.completeDataQuest(34302)) { cm.dispose(); return; }
             cm.sendOk("这座城市似乎陷入了某种不正常的状态。少女似乎知道些什么。");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(34305) == 1) {
-            cm.completeQuest(34305);
+            if (!cm.completeDataQuest(34305)) { cm.dispose(); return; }
             cm.sendOk("与防毒面具会合吧。");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(34316) == 1) {
-            cm.completeQuest(34316);
+            if (!cm.completeDataQuest(34316)) { cm.dispose(); return; }
             cm.sendOk("居民们似乎开始清醒了…");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(34318) == 1) {
-            cm.completeQuest(34318);
+            if (!cm.completeDataQuest(34318)) { cm.dispose(); return; }
             cm.sendOk("找到了第二个音乐盒。");
             cm.dispose(); return;
         }
@@ -76,37 +76,37 @@ if (cm.getQuestStatus(34301) == 1) {
         cm.dispose();
     }
     else if (status == 4300) {
-        cm.startQuest(34300);
+        if (!cm.startDataQuest(34300)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4301) {
-        cm.startQuest(34301);
+        if (!cm.startDataQuest(34301)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4302) {
-        cm.startQuest(34302);
+        if (!cm.startDataQuest(34302)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4309) {
-        cm.startQuest(34309);
+        if (!cm.startDataQuest(34309)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4310) {
-        cm.startQuest(34310);
+        if (!cm.startDataQuest(34310)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4317) {
-        cm.startQuest(34317);
+        if (!cm.startDataQuest(34317)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }
     else if (status == 4326) {
-        cm.startQuest(34326);
+        if (!cm.startDataQuest(34326)) { cm.dispose(); return; }
         cm.sendOk("任务已接受！");
         cm.dispose();
     }

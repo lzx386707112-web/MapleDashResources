@@ -28,21 +28,17 @@ if (cm.getQuestStatus(-31332) == 1) {
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31329) == 1 && cm.getItemCount(4034943) >= 20) {
-            cm.gainItem(4034943, -20);
-            cm.completeQuest(-31329);
+            if (!cm.completeRequiredItemQuest(-31329)) { cm.dispose(); return; }
             cm.sendOk("完成了五色园林的味道<1>！");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31328) == 1 && cm.getItemCount(4034944) >= 20 && cm.getItemCount(4034945) >= 20) {
-            cm.gainItem(4034944, -20);
-            cm.gainItem(4034945, -20);
-            cm.completeQuest(-31328);
+            if (!cm.completeRequiredItemQuest(-31328)) { cm.dispose(); return; }
             cm.sendOk("完成了五色园林的味道<2>！");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31321) == 1 && cm.getItemCount(4034958) >= 1) {
-            cm.gainItem(4034958, -1);
-            cm.completeQuest(-31321);
+            if (!cm.completeRequiredItemQuest(-31321)) { cm.dispose(); return; }
             cm.sendOk("完成了抓住不足2%的那个味道吧！");
             cm.dispose(); return;
         }

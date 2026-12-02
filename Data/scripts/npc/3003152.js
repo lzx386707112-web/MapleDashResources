@@ -23,8 +23,7 @@ if (cm.getQuestStatus(-31335) == 1) {
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31333) == 1 && cm.getItemCount(4034942) >= 20) {
-            cm.gainItem(4034942, -20);
-            cm.completeQuest(-31333);
+            if (!cm.completeRequiredItemQuest(-31333)) { cm.dispose(); return; }
             cm.sendOk("完成了舔舔大师的特制料理！");
             cm.dispose(); return;
         }

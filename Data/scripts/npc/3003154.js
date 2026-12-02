@@ -13,16 +13,12 @@ function action(mode, type, selection) {
 
     if (status == 0) {
 if (cm.getQuestStatus(-31325) == 1 && cm.getItemCount(4034950) >= 20 && cm.getItemCount(4034951) >= 20) {
-            cm.gainItem(4034950, -20);
-            cm.gainItem(4034951, -20);
-            cm.completeQuest(-31325);
+            if (!cm.completeRequiredItemQuest(-31325)) { cm.dispose(); return; }
             cm.sendOk("完成了艾勒溪谷的味道<1>！");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31324) == 1 && cm.getItemCount(4034952) >= 20 && cm.getItemCount(4034953) >= 20) {
-            cm.gainItem(4034952, -20);
-            cm.gainItem(4034953, -20);
-            cm.completeQuest(-31324);
+            if (!cm.completeRequiredItemQuest(-31324)) { cm.dispose(); return; }
             cm.sendOk("完成了艾勒溪谷的味道<2>！");
             cm.dispose(); return;
         }

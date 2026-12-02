@@ -13,16 +13,12 @@ function action(mode, type, selection) {
 
     if (status == 0) {
 if (cm.getQuestStatus(-31327) == 1 && cm.getItemCount(4034946) >= 20 && cm.getItemCount(4034947) >= 20) {
-            cm.gainItem(4034946, -20);
-            cm.gainItem(4034947, -20);
-            cm.completeQuest(-31327);
+            if (!cm.completeRequiredItemQuest(-31327)) { cm.dispose(); return; }
             cm.sendOk("完成了啾乐森林的味道<1>！");
             cm.dispose(); return;
         }
  else if (cm.getQuestStatus(-31326) == 1 && cm.getItemCount(4034948) >= 20 && cm.getItemCount(4034949) >= 20) {
-            cm.gainItem(4034948, -20);
-            cm.gainItem(4034949, -20);
-            cm.completeQuest(-31326);
+            if (!cm.completeRequiredItemQuest(-31326)) { cm.dispose(); return; }
             cm.sendOk("完成了啾乐森林的味道<2>！");
             cm.dispose(); return;
         }
