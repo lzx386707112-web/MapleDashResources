@@ -1,5 +1,4 @@
 var timeLimit = 1;
-var dailyLimit = 20; // 每日挑战次数限制
 // 【集中配置】挑战所需道具信息（后续修改ID/数量/产出地直接改这里）
 var needItemId = 4001254;    // 所需道具ID
 var needItemNum = 1;         // 所需道具数量
@@ -12,7 +11,7 @@ function start() {
     } else if (playerMap == 802000602) {
         var used = cm.getAccountExtendValue("尼贝隆_" + cm.getPlayer().getId(), true);
         used = (used == null || used === "") ? 0 : parseInt(used);
-        cm.sendYesNo(`你想挑战BOSS尼贝隆吗？\r\n #r挑战尼贝隆需要${needItemNum}个#v${needItemId}##t${needItemId}##k#r！\r\n该道具可在${itemSource}产！\r\n#b（当日最多挑战${dailyLimit}次，当前已经挑战${used}次）#k`);
+        cm.sendYesNo(`你想挑战BOSS尼贝隆吗？\r\n #r挑战尼贝隆需要${needItemNum}个#v${needItemId}##t${needItemId}##k#r！\r\n该道具可在${itemSource}产！`);
     } else {
         cm.dispose(); // 其他地图直接关闭对话
     }
@@ -54,17 +53,7 @@ function action(mode, type, selection) {
                             cm.sendOk("队伍里有人不在,无法进入");
                             cm.dispose();
                         }
-                        // 【次数限制】检查所有队员每日挑战次数
-                        for (var i = 0; i < members.size(); i++) {
-                            var chr = members.get(i).getPlayer();
-                            var used = cm.getAccountExtendValue("尼贝隆_" + chr.getId(), true);
-                            used = (used == null || used === "") ? 0 : parseInt(used);
-                            if (used >= dailyLimit) {
-                                cm.sendOk(chr.getName() + "今日挑战次数已用尽！(每日" + dailyLimit + "次)");
-                                cm.dispose();
-                                return;
-                            }
-                        }
+
                         // 【安全消耗】所有组队规则验证通过后，再消耗道具（避免误扣）
                         cm.gainItem(needItemId, -needItemNum);
 

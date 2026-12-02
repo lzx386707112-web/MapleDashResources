@@ -2,7 +2,6 @@
     多地图BOSS召唤 NPC (9900002)
     - 根据不同地图召唤不同BOSS
     - 支持门票消耗（DEBUG模式可关闭）
-    - 每天每人召唤次数限制（按配置区分）
     - 参照 VanLeon_ExpeditionEnter.js / custom9600086Boss.js 的召唤方式
 */
 
@@ -14,11 +13,10 @@ var DEBUG = false;
 // bossId:   BOSS ID
 // bossName: BOSS名称
 // ticketId: 门票道具ID（0=无需门票）
-// dailyLimit: 每天每人最多召唤次数
 // spawnX / spawnY: 出生坐标
 var BOSS_CONFIGS = [
-    { mapId: 211070100, bossId: 8840000, bossName: "班·雷昂",  ticketId: 4001254, dailyLimit: 3, spawnX: -300, spawnY: -192 },
-    { mapId: 703011000, bossId: 9600086, bossName: "钻机BOSS", ticketId: 4001254, dailyLimit: 3, spawnX: -120, spawnY: 83 }
+    { mapId: 211070100, bossId: 8840000, bossName: "班·雷昂",  ticketId: 4001254, spawnX: -300, spawnY: -192 },
+    { mapId: 703011000, bossId: 9600086, bossName: "钻机BOSS", ticketId: 4001254, spawnX: -120, spawnY: 83 }
 ];
 
 var FREE_MARKET_ID = 910000000;
@@ -77,7 +75,6 @@ function action(mode, type, selection) {
         var menu = "#b请选择要执行的操作：#k\r\n\r\n";
         for (var j = 0; j < matchedConfigs.length; j++) {
             var cfg = BOSS_CONFIGS[matchedConfigs[j]];
-            var remaining = getDailyRemaining(matchedConfigs[j]);
 
             var ticketStr = "";
             if (cfg.ticketId > 0) {
@@ -86,7 +83,7 @@ function action(mode, type, selection) {
             if (DEBUG) {
                 ticketStr = " [#d调试模式，免门票#k]";
             }
-            menu += "#L" + j + "# 召唤 #r" + cfg.bossName + "#k" + ticketStr + " [今日剩余:#b" + remaining + "#k/#b" + cfg.dailyLimit + "#k]#l\r\n";
+            menu += "#L" + j + "# 召唤 #r" + cfg.bossName + "#k" + ticketStr + "#l\r\n";
         }
 
         // 调试模式下显示清除BOSS选项
@@ -122,13 +119,6 @@ function action(mode, type, selection) {
                 return;
             }
 
-            // 检查每日次数（DEBUG模式跳过）
-            if (!DEBUG && getDailyRemaining(selectedConfigIdx) <= 0) {
-                cm.sendOk("你今天召唤" + cfg.bossName + "的次数已经用完了！(每日限制:#b" + cfg.dailyLimit + "#k次)");
-                cm.dispose();
-                return;
-            }
-
             // 检查门票（DEBUG模式跳过）
             if (!DEBUG && cfg.ticketId > 0 && !cm.haveItem(cfg.ticketId, 1)) {
                 cm.sendOk("你没有 #v" + cfg.ticketId + "##z" + cfg.ticketId + "#，无法召唤" + cfg.bossName + "！");
@@ -144,7 +134,7 @@ function action(mode, type, selection) {
             if (DEBUG) {
                 confirmMsg += "\r\n#d(调试模式，不消耗道具，不计次数)#k";
             } else {
-                confirmMsg += "\r\n召唤后今日剩余次数:#b" + (getDailyRemaining(selectedConfigIdx) - 1) + "#k/#b" + cfg.dailyLimit + "#k";
+                confirmMsg += "\r\n挑战次数不限。";
             }
             cm.sendYesNo(confirmMsg);
 
@@ -211,12 +201,6 @@ function getDailyUsed(configIdx) {
         return 0;
     }
     return parseInt(v, 10) || 0;
-}
-
-function getDailyRemaining(configIdx) {
-    var cfg = BOSS_CONFIGS[configIdx];
-    if (cfg.dailyLimit <= 0) return 0;
-    return cfg.dailyLimit - getDailyUsed(configIdx);
 }
 
 function addDailyCount(configIdx) {

@@ -85,6 +85,11 @@ var chapters = [
     ]
 ];
 var chapter = 0;
+var page = 0;
+var pages = [];
+var waitingForEquipment = false;
+var closing = false;
+var offerExit = false;
 
 function isHayato() {
     var job = cm.getJobId();
@@ -98,61 +103,216 @@ function firstUnfinished() {
     return chapters.length;
 }
 
-function recover() {
-    var player = cm.getPlayer();
-    if (cm.getLevel() < 10) player.setLevel(10);
-    player.updateHp(player.getCurrentMaxHp());
-    player.updateMp(player.getCurrentMaxMp());
+function save() {
+    cm.getPlayer().saveCharToDB();
 }
 
 function firstJob() {
-    if (cm.getLevel() < 10) cm.getPlayer().setLevel(10);
     if (cm.getJobId() != 4001) return;
     cm.changeJobById(4100);
     cm.resetStats();
     cm.getPlayer().gainSp(1);
 }
 
-function clearStoryItem() {
-    var count = cm.itemQuantity(4037454);
-    if (count > 0) cm.gainItem(4037454, -count);
+function equipment() {
+    return cm.getQuestRequiredEquips(68511);
+}
+
+function equipmentText() {
+    var items = equipment();
+    var message = "幸盛：請先打開裝備欄，親自穿上以下裝備，再來找我。";
+    for (var i = 0; i < items.length; i++) {
+        message += "\r\n#i" + items[i] + "# #t" + items[i] + "#";
+    }
+    return message;
+}
+
+function equipped() {
+    var items = equipment();
+    if (items.length == 0) return false;
+    for (var i = 0; i < items.length; i++) {
+        if (!cm.getPlayer().haveItemEquipped(items[i])) return false;
+    }
+    return true;
+}
+
+function issueEquipment() {
+    if (cm.getCharacterExtendValue("hayatoOpeningEquipment282") == "1") return true;
+    var items = equipment();
+    var missing = [];
+    for (var i = 0; i < items.length; i++) {
+        if (!cm.haveItemWithId(items[i], true)) missing.push(items[i]);
+    }
+    if (items.length == 0 || !cm.canHoldAll(missing)) {
+        cm.sendOk("幸盛：請先在裝備背包騰出足夠的空位，再來領取裝備。");
+        cm.dispose();
+        return false;
+    }
+    for (var j = 0; j < missing.length; j++) cm.gainItem(missing[j], 1);
+    cm.saveOrUpdateCharacterExtendValue("hayatoOpeningEquipment282", "1");
+    save();
+    return true;
+}
+
+function dialogPages(current) {
+    if (current[0] == 68510) return [
+        "幸盛：醒醒！你聽得見我的聲音嗎？",
+        "#h #在幸盛的呼喊聲中睜開雙眼。記憶與身體都還沒恢復，眼前卻是一座陌生的丘陵。",
+        "幸盛遞來了藥水。\r\n\r\n喝下藥水，先恢復體力吧。"
+    ];
+    if (current[0] == 68511) return [
+        "幸盛：我是共同參加本能寺攻略戰的尼子家家臣，我名為山中幸盛。",
+        "恢復體力後，劍豪向紋櫻公主問候。幸盛說明了這段期間發生的事。",
+        "幸盛：戰爭還沒結束。先披上盔甲，做好準備吧。"
+    ];
+    if (current[0] == 68512) return [
+        "好不容易終於清醒了，織田軍卻發動了襲擊。",
+        "幸盛：擊退眼前的織田軍偵查兵，拾取他們留下的#b#t4037454##k，再帶回來交給我。\r\n\r\n準備好了就出發吧。"
+    ];
+    if (current[0] == 68513) return [
+        "雖然只是短暫的戰鬥，但劍豪感覺到自己的力量正漸漸恢復中。",
+        "幸盛：兩個世界的法則並不相同，我們還無法完全發揮原本的力量。\r\n\r\n重新喚醒訓練的感覺，適應這個世界吧。",
+        "確認後完成劍豪一轉，並前往楓葉丘陵。"
+    ];
+    return [current[2]];
+}
+
+function showPage() {
+    var current = chapters[chapter];
+    cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPage282", current[0] + ":" + page);
+    save();
+    var message = "#e" + current[1] + "#n\r\n\r\n" + pages[page];
+    if (page > 0) cm.sendNextPrev(message);
+    else cm.sendNext(message);
 }
 
 function showChapter() {
     chapter = firstUnfinished();
     if (chapter == chapters.length) {
         if (cm.getMapId() == 874010000) {
-            firstJob();
-            clearStoryItem();
             cm.warp(807000000, 0);
-            cm.getPlayer().saveCharToDB();
-            return;
-        }
-        cm.dispose();
+            save();
+        } else cm.dispose();
         return;
     }
     var current = chapters[chapter];
-    if (cm.getMapId() != current[3]) {
+    if (current[0] >= 68510 && cm.getLevel() < 10) {
+        cm.getPlayer().setLevel(10);
+        save();
+    }
+    if (cm.getMapId() != current[3] && !(current[0] == 68512 && cm.getMapId() == 874010300)) {
         cm.warp(current[3], 0);
+        save();
         return;
     }
-    if (!cm.isQuestStarted(current[0])) cm.forceStartQuest(current[0]);
-    var message = "#e" + current[1] + "#n\r\n\r\n" + current[2];
-    if (current[0] == 68500) {
-        message += "\r\n\r\n此處以原任務文字推進開場故事，不重現戰鬥與過場演出。每次按下一步都會保存進度；中途離開會回到陌生丘陵，可找幸盛繼續。";
+    var wasStarted = cm.isQuestStarted(current[0]);
+    if (!wasStarted) cm.forceStartQuest(current[0]);
+    waitingForEquipment = current[0] == 68511 && cm.getCharacterExtendValue("hayatoOpeningEquipment282") == "1";
+    if (waitingForEquipment) {
+        cm.sendNext(equipmentText());
+        return;
     }
-    if (current[0] == 68512) {
-        message += "\r\n\r\n文字劇情模式以確認這一段故事取代戰鬥及任務道具交付，不發放替代道具。";
+    pages = dialogPages(current);
+    if (current[0] == 68512 && cm.getMapId() == 874010017 && wasStarted) {
+        pages = ["幸盛：準備好迎戰了嗎？擊退五名偵查兵，拾取偵查日誌後回來找我。確認後前往戰鬥。"];
     }
-    if (current[0] == 68513) {
-        message += "\r\n\r\n確認後恢復劍豪一轉身分。可在技能視窗使用一轉技能點學習三連斬。";
+    if (current[0] == 68512 && cm.getMapId() == 874010300) {
+        closing = true;
+        if (cm.getQuestProgress(68512, "battleCleared") == "1" && cm.haveItem(4037454, 1)) {
+            closing = false;
+            pages = ["幸盛：辛苦了！把#b#t4037454##k交給我吧。"];
+        } else {
+            offerExit = true;
+            cm.sendSimple("幸盛：先擊退所有偵查兵，再拾取地上的#b#t4037454##k，拿到後回來找我。\r\n\r\n#L0#繼續戰鬥#l\r\n#L1#先離開，稍後重新挑戰#l");
+            return;
+        }
     }
-    cm.sendNext(message);
+    var saved = cm.getCharacterExtendValue("hayatoOpeningPage282");
+    var parts = saved ? saved.split(":") : [];
+    page = parts.length == 2 && parts[0] == "" + current[0] ? parseInt(parts[1], 10) : 0;
+    if (!(page >= 0 && page < pages.length)) page = 0;
+    showPage();
+}
+
+function startBattle() {
+    var instance = cm.getPlayer().getEventInstance();
+    if (instance) {
+        cm.sendOk("請先離開目前的活動，再來開始戰鬥。");
+        cm.dispose();
+        return;
+    }
+    var manager = cm.getEventManager("HayatoOpening282");
+    if (!manager || !manager.startInstance(cm.getPlayer())) {
+        cm.sendOk("目前無法進入戰鬥，請稍後再試。");
+        cm.dispose();
+        return;
+    }
+    save();
+    cm.dispose();
+}
+
+function completeChapter() {
+    var id = chapters[chapter][0];
+    if (id == 68511) {
+        if (!issueEquipment()) return;
+        if (!equipped()) {
+            closing = true;
+            cm.sendOk(equipmentText());
+            return;
+        }
+    }
+    if (id == 68512) {
+        if (cm.getMapId() != 874010300) {
+            startBattle();
+            return;
+        }
+        if (cm.getQuestProgress(68512, "battleCleared") != "1" || !cm.haveItem(4037454, 1)) {
+            cm.dispose();
+            return;
+        }
+        cm.gainItem(4037454, -1);
+    }
+    if (id == 68510) {
+        cm.getPlayer().updateHp(cm.getPlayer().getCurrentMaxHp());
+        cm.getPlayer().updateMp(cm.getPlayer().getCurrentMaxMp());
+    }
+    if (id == 68513) firstJob();
+    cm.forceCompleteQuest(id);
+    if (id <= 68509) cm.setQuestProgress(68500, "end", "2");
+    if (id == 68511) cm.setQuestProgress(68511, "end", "2");
+    cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPage282", "");
+    save();
+    if (id == 68512) {
+        var instance = cm.getPlayer().getEventInstance();
+        if (instance && instance.getProperty("hayatoOpening282") == "1") {
+            instance.unregisterPlayer(cm.getPlayer());
+            instance.dispose();
+        }
+        cm.warp(874010017, 0);
+        save();
+        return;
+    }
+    if (id == 68513) {
+        cm.warp(807000000, 0);
+        save();
+        return;
+    }
+    if (id >= 68510) {
+        cm.dispose();
+        return;
+    }
+    if (id == 68509) {
+        if (cm.getLevel() < 10) cm.getPlayer().setLevel(10);
+        cm.saveOrUpdateCharacterExtendValue("hayatoOpeningAuto282", "1");
+        cm.warp(874010017, 0);
+        save();
+        return;
+    }
+    showChapter();
 }
 
 function start() {
     if (!isHayato()) {
-        cm.sendOk("這段故事屬於劍豪。你可以使用地圖傳送門離開。");
         cm.dispose();
         return;
     }
@@ -161,28 +321,42 @@ function start() {
 }
 
 function action(mode, type, selection) {
-    if (mode != 1) {
+    if (mode < 0) {
         cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPaused282", "1");
-        cm.getPlayer().saveCharToDB();
-        cm.warp(874010017, 0);
+        save();
+        cm.dispose();
         return;
     }
-    var current = chapters[chapter];
-    if (!cm.isQuestCompleted(current[0])) {
-        if (current[0] == 68510) recover();
-        if (current[0] == 68512) clearStoryItem();
-        if (current[0] == 68513) firstJob();
-        cm.forceCompleteQuest(current[0]);
-        if (current[0] <= 68509 || current[0] == 68511) {
-            cm.setQuestProgress(current[0], "end", "2");
+    if (offerExit && mode == 1 && selection == 1) {
+        var instance = cm.getPlayer().getEventInstance();
+        if (instance && instance.getProperty("hayatoOpening282") == "1") {
+            instance.unregisterPlayer(cm.getPlayer());
+            instance.dispose();
         }
-        cm.getPlayer().saveCharToDB();
-        if (current[0] == 68513) {
-            clearStoryItem();
-            cm.warp(807000000, 0);
-            cm.getPlayer().saveCharToDB();
-            return;
-        }
+        cm.warp(874010017, 0);
+        save();
+        return;
     }
-    showChapter();
+    if (closing) {
+        cm.dispose();
+        return;
+    }
+    if (waitingForEquipment) {
+        if (mode == 1) completeChapter();
+        else cm.dispose();
+        return;
+    }
+    if (mode == 0) {
+        if (page > 0) page--;
+        showPage();
+        return;
+    }
+    if (mode != 1) return;
+    if (page + 1 < pages.length) {
+        page++;
+        showPage();
+        return;
+    }
+    completeChapter();
 }
+

@@ -1,4 +1,3 @@
-var timeLimit = 200000;
 function enter(pi) {
 	if (pi.getPlayerCount(541020800) <= 0) {//BOSS地图无人
 		var player = pi.getPlayer();
@@ -24,11 +23,6 @@ function enter(pi) {
 					}
 					var used = pi.getAccountExtendValue("挑战克雷塞尔_" + chr.getId(), true);
 					used = (used == null || used === "") ? 0 : parseInt(used);
-					if (used >= timeLimit) {
-						canGoIn = false;
-						cause = chr.getName() + "今日挑战次数已用尽！(每日" + timeLimit + "次)";
-						break;
-					}
 				}
 				if (canGoIn) {
 					var krexMap = pi.getMap(541020800);

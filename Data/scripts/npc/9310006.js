@@ -12,24 +12,7 @@ const LevelMin = 25, LevelMax = 255;        //等级范围限制
 var em = null;     //事件实例
 
 var enteredCountKey = "蜈蚣已完成次数";
-var maxEnterCountKey = "pq_enter_max_count_wugong";
-var maxEnterCount;
-
-function canEnter() {
-    maxEnterCount = cm.getPQEnterMaxCount(maxEnterCountKey)
-    if (cm.canEnterPQ(enteredCountKey, maxEnterCountKey)) {
-        cm.sendOk(`已达进入次数上限,每天最多进入${maxEnterCount}次`);
-        cm.dispose();
-        return false;
-    }
-    return true;
-}
-
-
 function start() {
-    if (!canEnter()) {
-        return;
-    }
     if (em == null) {
         em = cm.getEventManager(EventName);
     }

@@ -1,5 +1,4 @@
 var timeLimit = 1;
-var dailyLimit = 20000;
 var bossKey = "贝尔加莫特_";
 
 function start() {
@@ -28,16 +27,6 @@ function action(mode, type, selection) {
                     if (members.size() != player.getPartyMembersOnSameMap().size()) {
                         cm.sendOk("队伍里有人不在,无法进入");
                         cm.dispose();
-                    }
-                    for (var i = 0; i < members.size(); i++) {
-                        var chr = members.get(i).getPlayer();
-                        var used = cm.getAccountExtendValue(bossKey + chr.getId(), true);
-                        used = (used == null || used === "") ? 0 : parseInt(used);
-                        if (used >= dailyLimit) {
-                            // cm.sendOk(chr.getName() + "今日挑战次数已用尽！(每日" + dailyLimit + "次)");
-                            cm.dispose();
-                            return;
-                        }
                     }
                     var canGoIn = true;
                     var cause;

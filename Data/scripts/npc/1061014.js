@@ -33,7 +33,6 @@ const exped = ExpeditionType.BALROG_NORMAL;
 var expedName = "蝙蝠怪巴洛古";
 var expedBoss = "巴洛古";
 var expedMap = "蝙蝠怪的墓地";
-var dailyMaxEntry = 50;
 
 var list = "你想做什么？#b\r\n\r\n#L1#查看当前远征队成员#l\r\n#L2#开始战斗！#l\r\n#L3#退出远征队#l";
 
@@ -78,8 +77,7 @@ function action(mode, type, selection) {
                     cm.sendOk("你的远征已经在进行中，对于那些仍在战斗中的人，让我们为那些勇敢的灵魂祈祷吧。");
                     cm.dispose();
                 } else {
-                    var dailyCount = getDailyEntryCount(player.getId());
-                    cm.sendSimple(list + "\r\n\r\n#r今日已进入" + dailyCount + "次，最多进入" + dailyMaxEntry + "次#k");
+                    cm.sendSimple(list);
                     status = 2;
                 }
             } else if (expedition.isRegistering()) { //If the expedition is registering
@@ -92,12 +90,6 @@ function action(mode, type, selection) {
                 }
             } else if (expedition.isInProgress()) { //Only if the expedition is in progress
                 if (expedition.contains(player)) { //If you're registered, warp you in
-                    var dailyCount = getDailyEntryCount(player.getId());
-                    if (dailyCount >= dailyMaxEntry) {
-                        cm.sendOk("今日已进入" + dailyCount + "次，最多进入" + dailyMaxEntry + "次");
-                        cm.dispose();
-                        return;
-                    }
                     var eim = em.getInstance(expedName + player.getClient().getChannel());
                     if (eim.getIntProperty("canJoin") == 1) {
                         eim.registerPlayer(player);
@@ -165,12 +157,6 @@ function action(mode, type, selection) {
                 cm.sendSimple(text);
                 status = 6;
             } else if (selection == 2) {
-                var dailyCount = getDailyEntryCount(player.getId());
-                if (dailyCount >= dailyMaxEntry) {
-                    cm.sendOk("今日已进入" + dailyCount + "次，最多进入" + dailyMaxEntry + "次");
-                    cm.dispose();
-                    return;
-                }
                 var min = exped.getMinSize();
                 min = 1;
                 var size = expedition.getMemberList().size();
@@ -219,8 +205,7 @@ function action(mode, type, selection) {
                 cm.sendOk("你已经从远征中禁止了 " + banned.getValue() + "。");
                 cm.dispose();
             } else {
-                var dailyCount = getDailyEntryCount(player.getId());
-                cm.sendSimple(list + "\r\n\r\n#r今日已进入" + dailyCount + "次，最多进入" + dailyMaxEntry + "次#k");
+                cm.sendSimple(list);
                 status = 2;
             }
         } else if (status == 10) {
