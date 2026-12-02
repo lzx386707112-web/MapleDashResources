@@ -3,6 +3,7 @@
 function enter() {
     if (!pi.isQuestStarted(1461) && !pi.isQuestCompleted(1461)) return false;
     var map = pi.getMapId();
+    if (map == 100000201) { pi.warp(450000000, 0); return true; }
     if (map == 105300000) { pi.warp(450000120, 0); return true; }
     if (map == 450000020) { pi.warp(105300000, 0); return true; }
     // 格兰蒂斯分支：万神殿神庙 400000001 -> 女神间 450000010。

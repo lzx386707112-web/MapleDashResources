@@ -1,6 +1,6 @@
 function enter(pi) {
     pi.playPortalSound();
-    pi.warp(100000000, "Achter00");
+    pi.warp(100000200, "in02");
     pi.playPortalSound();
     return true;
 }
