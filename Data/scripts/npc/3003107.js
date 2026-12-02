@@ -21,9 +21,9 @@ var APPRENTICE_SHOP = [
     {item: 2003609, qty: 1, cost: 80, name: "经验秘药"},
     {item: 4260010, qty: 10, cost: 60, name: "强化宝石碎片x10"},
     {item: 4260009, qty: 1, cost: 220, name: "强化宝石"},
-    {item: 4007000, qty: 1, cost: 180, name: "奇幻魔方"},
-    {item: 4007002, qty: 1, cost: 260, name: "超级奇幻魔方"},
-    {item: 4007003, qty: 1, cost: 320, name: "星星魔方"},
+    {item: 5062000, qty: 1, cost: 180, name: "奇幻魔方"},
+    {item: 5062001, qty: 1, cost: 260, name: "超级奇幻魔方"},
+    {item: 5062004, qty: 1, cost: 320, name: "星星魔方"},
     {item: 2049115, qty: 1, cost: 560, name: "正向混沌卷轴50%"},
     {item: 2340000, qty: 1, cost: 840, name: "祝福卷轴"}
 ];
