@@ -209,7 +209,8 @@ function showChapter() {
     if (!wasStarted) cm.forceStartQuest(current[0]);
     waitingForEquipment = current[0] == 68511 && cm.getCharacterExtendValue("hayatoOpeningEquipment282") == "1";
     if (waitingForEquipment) {
-        cm.sendNext(equipmentText());
+        if (equipped()) cm.sendNext("幸盛：裝備已經穿戴齊全了。準備好就繼續吧。");
+        else { closing = true; cm.sendOk(equipmentText()); }
         return;
     }
     pages = dialogPages(current);
@@ -236,6 +237,12 @@ function showChapter() {
 
 function startBattle() {
     var instance = cm.getPlayer().getEventInstance();
+    if (instance && instance.getProperty("hayatoOpening282") == "1") {
+        cm.warp(874010300, 0);
+        save();
+        cm.dispose();
+        return;
+    }
     if (instance) {
         cm.sendOk("請先離開目前的活動，再來開始戰鬥。");
         cm.dispose();
