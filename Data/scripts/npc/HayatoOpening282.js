@@ -97,15 +97,23 @@ function isHayato() {
 }
 
 function preparePrologue() {
-    if (cm.getCharacterExtendValue("hayatoPrologueVersion282") == "2") return;
-    if (cm.isQuestCompleted(68500)) {
+    if (!isHayato() || cm.getCharacterExtendValue("hayatoOpeningRepair282") == "1") return;
+    var originalVersion = cm.getCharacterExtendValue("hayatoPrologueVersion282");
+    var legacyPrologue = cm.isQuestCompleted(68500) && (originalVersion != "2" ||
+        (cm.isQuestCompleted(68505) && cm.getQuestProgress(68505, "gateCleared") != "1"));
+    var legacyOpening = cm.isQuestCompleted(68512) && cm.getQuestProgress(68512, "battleCleared") != "1";
+    if (legacyPrologue || legacyOpening) {
         var Quest = Java.type("org.gms.server.quest.Quest");
-        for (var id = 68500; id <= 68509; id++) Quest.getInstance(id).reset(cm.getPlayer());
-        cm.setQuestProgress(68505, "gateCleared", "0");
-        cm.setQuestProgress(68500, "end", "0");
+        if (legacyPrologue) {
+            for (var id = 68500; id <= 68509; id++) Quest.getInstance(id).reset(cm.getPlayer());
+        }
+        if (legacyOpening) {
+            for (var next = 68510; next <= 68513; next++) Quest.getInstance(next).reset(cm.getPlayer());
+        }
         cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPage282", "");
     }
     cm.saveOrUpdateCharacterExtendValue("hayatoPrologueVersion282", "2");
+    cm.saveOrUpdateCharacterExtendValue("hayatoOpeningRepair282", "1");
     save();
 }
 
