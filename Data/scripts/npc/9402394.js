@@ -1,6 +1,6 @@
 function start() {
     var job = cm.getJobId();
-    if ((job == 4001 || job == 4100 || job == 4110 || job == 4111 || job == 4112 || job == 4113) && !cm.isQuestCompleted(68513)) {
+    if ((job == 4001 || job == 4100 || job == 4110 || job == 4111 || job == 4112 || job == 4113) && (!cm.isQuestCompleted(68513) || cm.getCharacterExtendValue("hayatoPrologueVersion282") != "2" || !cm.isQuestCompleted(68509))) {
         cm.openNpc(9402392, "HayatoOpening282");
         return;
     }

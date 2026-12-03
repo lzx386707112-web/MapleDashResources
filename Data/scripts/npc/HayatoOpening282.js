@@ -9,55 +9,55 @@ var chapters = [
         68501,
         "[劍豪]曉之陣",
         "戰國時代1575年，安倍晴明的最後一個後代松山紋櫻組成了反信長的組織「曉之陣」。",
-        874010000
+        874010001
     ],
     [
         68502,
         "[劍豪]信長包圍網",
         "為了救出紋櫻公主後且阻止第六天魔王，曉之陣制定了誓死的作戰。",
-        874010000
+        874010002
     ],
     [
         68503,
         "[劍豪]邁向本能寺",
         "終於在決定行動的當天。兩個信號彈劃開天空，元就進攻本能寺南門。",
-        874010000
+        874010003
     ],
     [
         68504,
         "[劍豪]夜襲",
         "在本能寺東門與信玄下定決心的劍豪利用晴明的陰陽術照亮本能寺的天空當作信號，藉此展開了奇襲。",
-        874010000
+        874010010
     ],
     [
         68505,
         "[劍豪]清晨的英雄",
         "劍豪在瞬間殲滅了本能寺東門的守備隊，並且開啟了東門。",
-        874010000
+        874010011
     ],
     [
         68506,
         "[劍豪]宿敵",
         "突破東牆前進的信玄和劍豪遇到了明智光秀。",
-        874010000
+        874010013
     ],
     [
         68507,
         "[劍豪]美濃的蝮蛇",
         "劍豪在本能寺大殿遇見了信長的正室濃姬。",
-        874010000
+        874010015
     ],
     [
         68508,
         "[劍豪]白夜",
         "進入本能寺大殿的劍豪遇見了信長，但眼前卻突然出現耀眼的光芒，他就這樣失去了意識。",
-        874010000
+        874010015
     ],
     [
         68509,
         "[劍豪]次元移動",
         "劍豪因耀眼的光芒與未知的力量影響而失去了意識，在時空與次元的縫隙中漂泊。",
-        874010000
+        874010016
     ],
     [
         68510,
@@ -94,6 +94,19 @@ var offerExit = false;
 function isHayato() {
     var job = cm.getJobId();
     return job == 4001 || job == 4100 || job == 4110 || job == 4111 || job == 4112 || job == 4113;
+}
+
+function preparePrologue() {
+    if (cm.getCharacterExtendValue("hayatoPrologueVersion282") == "2") return;
+    if (cm.isQuestCompleted(68500)) {
+        var Quest = Java.type("org.gms.server.quest.Quest");
+        for (var id = 68500; id <= 68509; id++) Quest.getInstance(id).reset(cm.getPlayer());
+        cm.setQuestProgress(68505, "gateCleared", "0");
+        cm.setQuestProgress(68500, "end", "0");
+        cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPage282", "");
+    }
+    cm.saveOrUpdateCharacterExtendValue("hayatoPrologueVersion282", "2");
+    save();
 }
 
 function firstUnfinished() {
@@ -174,7 +187,17 @@ function dialogPages(current) {
         "幸盛：兩個世界的法則並不相同，我們還無法完全發揮原本的力量。\r\n\r\n重新喚醒訓練的感覺，適應這個世界吧。",
         "確認後完成劍豪一轉，並前往楓葉丘陵。"
     ];
-    return [current[2]];
+    if (current[0] == 68505) return [
+        "信玄：東門守備隊擋住了去路。擊退五名守兵，我們才能開門前進。",
+        cm.getQuestProgress(68505, "gateCleared") == "1"
+            ? "東門守備隊已被擊退。現在打開東門，與信玄一同前往內院。"
+            : "準備好後進入東門戰場。中途離開或倒下可以重新挑戰，完成戰鬥前不會推進劇情。"
+    ];
+    if (current[0] == 68506) return ["信玄與劍豪突破東門，在內院遇見明智光秀。", "光秀：你們來晚了。儀式已經開始。\r\n信玄：這裡交給我，快去大殿救公主！"];
+    if (current[0] == 68507) return ["濃姬擋在大殿入口。\r\n濃姬：再往前走，你將無法回頭。", "劍豪握緊刀柄，穿過大殿入口，繼續尋找紋櫻公主。"];
+    if (current[0] == 68508) return ["大殿深處，信長啟動了儀式。劍豪朝紋櫻公主奔去。", "耀眼的白光吞沒大殿。劍豪失去了意識。"];
+    if (current[0] == 68509) return ["劍豪在時空與次元的縫隙中漂泊。", "遠處傳來呼喊聲。循著那個聲音，離開這片意識的縫隙……"];
+    return [current[2], "確認後前往下一個場景。"];
 }
 
 function showPage() {
@@ -183,13 +206,13 @@ function showPage() {
     save();
     var message = "#e" + current[1] + "#n\r\n\r\n" + pages[page];
     if (page > 0) cm.sendNextPrev(message);
-    else cm.sendNext(message);
+    else cm.sendNext(message + (current[0] <= 68509 ? "\r\n\r\n中斷後可從進行中的任務列表繼續。" : ""));
 }
 
 function showChapter() {
     chapter = firstUnfinished();
     if (chapter == chapters.length) {
-        if (cm.getMapId() == 874010000) {
+        if (cm.getMapId() >= 874010000 && cm.getMapId() <= 874010017) {
             cm.warp(807000000, 0);
             save();
         } else cm.dispose();
@@ -260,6 +283,23 @@ function startBattle() {
 
 function completeChapter() {
     var id = chapters[chapter][0];
+    if (id <= 68509 && cm.getMapId() != chapters[chapter][3]) {
+        cm.dispose();
+        return;
+    }
+    if (id == 68505 && cm.getQuestProgress(68505, "gateCleared") != "1") {
+        var active = cm.getPlayer().getEventInstance();
+        if (active) {
+            cm.sendOk("請先離開目前的活動，再重新挑戰東門守備隊。");
+            cm.dispose();
+            return;
+        }
+        var gate = cm.getEventManager("HayatoPrologue282");
+        if (!gate || !gate.startInstance(cm.getPlayer())) cm.sendOk("暫時無法進入東門戰場，請稍後重試。");
+        save();
+        cm.dispose();
+        return;
+    }
     if (id == 68511) {
         if (!issueEquipment()) return;
         if (!equipped()) {
@@ -285,7 +325,7 @@ function completeChapter() {
     }
     if (id == 68513) firstJob();
     cm.forceCompleteQuest(id);
-    if (id <= 68509) cm.setQuestProgress(68500, "end", "2");
+    if (id == 68509) cm.setQuestProgress(68500, "end", "2");
     if (id == 68511) cm.setQuestProgress(68511, "end", "2");
     cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPage282", "");
     save();
@@ -315,7 +355,12 @@ function completeChapter() {
         save();
         return;
     }
-    showChapter();
+    cm.saveOrUpdateCharacterExtendValue("hayatoOpeningAuto282", "1");
+    if (chapters[chapter + 1][3] == cm.getMapId()) showChapter();
+    else {
+        cm.warp(chapters[chapter + 1][3], 0);
+        save();
+    }
 }
 
 function start() {
@@ -323,6 +368,7 @@ function start() {
         cm.dispose();
         return;
     }
+    preparePrologue();
     cm.saveOrUpdateCharacterExtendValue("hayatoOpeningPaused282", "0");
     showChapter();
 }
