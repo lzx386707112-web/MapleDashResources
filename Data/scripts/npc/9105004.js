@@ -75,7 +75,13 @@ function recruitPqAction(mode, type, selection) {
     } else if (status == 1) {
         if (selection == 0) {
             if (cm.getParty() == null) {
-                cm.sendOk("只有当你加入一个队伍时，你才能参加派对任务。");
+                var minLevel = parseInt(em.getProperty("minLevel"));
+                var maxLevel = parseInt(em.getProperty("maxLevel"));
+                if (cm.getPlayer().getLevel() < minLevel || cm.getPlayer().getLevel() > maxLevel) {
+                    cm.sendOk("需要等级" + minLevel + "～" + maxLevel + "才能参加。");
+                } else if (!em.startInstance(-1, cm.getPlayer(), cm.getPlayer(), pqType)) {
+                    cm.sendOk("当前任务已有队伍参加，请稍后再试。");
+                }
                 cm.dispose();
             } else if (!cm.isLeader()) {
                 cm.sendOk("你的队长必须与我交谈才能开始这个组队任务。");

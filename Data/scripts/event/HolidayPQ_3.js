@@ -27,7 +27,7 @@
 const GameConfig = Java.type('org.gms.config.GameConfig');
 var 最大等级=GameConfig.getServerInt("mxj_max_level")
 var isPq = true;
-var minPlayers = 3, maxPlayers = 6;
+var minPlayers = 1;
 var minLevel = 41, maxLevel = 最大等级;
 var entryMap = 889100021;
 var exitMap = 889100022;
@@ -58,11 +58,7 @@ function setEventRequirements() {
     var reqStr = "";
 
     reqStr += "\r\n   组队人数: ";
-    if (maxPlayers - minPlayers >= 1) {
-        reqStr += minPlayers + " ~ " + maxPlayers;
-    } else {
-        reqStr += minPlayers;
-    }
+    reqStr += "1人起，不限人数";
 
     reqStr += "\r\n   等级要求: ";
     if (maxLevel - minLevel >= 1) {
@@ -75,6 +71,8 @@ function setEventRequirements() {
     reqStr += eventTime + " 分钟";
 
     em.setProperty("party", reqStr);
+    em.setProperty("minLevel", minLevel);
+    em.setProperty("maxLevel", maxLevel);
 }
 
 function setEventExclusives(eim) {
@@ -123,7 +121,7 @@ function getEligibleParty(party) {      //selects, from the given party, the tea
         }
     }
 
-    if (!(hasLeader && eligible.length >= minPlayers && eligible.length <= maxPlayers)) {
+    if (!(hasLeader && eligible.length >= minPlayers)) {
         eligible = [];
     }
     return Java.to(eligible, Java.type('org.gms.net.server.world.PartyCharacter[]'));
