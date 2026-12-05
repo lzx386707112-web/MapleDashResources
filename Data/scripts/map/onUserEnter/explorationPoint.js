@@ -25,6 +25,13 @@
  *
 */
 function start(ms) {
+    var quests = [36746, 38181];
+    for (var i = 0; i < quests.length; i++) {
+        if (ms.getMapId() == 101000000 && ms.getQuestStatus(quests[i]) == 1 && ms.getQuestProgress(quests[i], "dimensionGatePending") == "1") {
+            ms.setQuestProgress(quests[i], "dimensionGatePending", "");
+            ms.setQuestProgress(quests[i], "portal", "clear");
+        }
+    }
     if (ms.getPlayer().getMapId() == 110000000 || (ms.getPlayer().getMapId() >= 100000000 && ms.getPlayer().getMapId() < 105040300)) {
         ms.explorerQuest(29005, "新手冒险家");//Beginner Explorer
     } else if (ms.getPlayer().getMapId() >= 105040300 && ms.getPlayer().getMapId() <= 105090900) {

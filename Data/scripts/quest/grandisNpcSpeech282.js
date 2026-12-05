@@ -1,0 +1,32 @@
+var quest = 0;
+var token = "";
+var pages = [];
+var page = 0;
+var waiting = false;
+var field = 0;
+function start() {
+    field = qm.getMapId();
+    quest = qm.getQuest();
+    var speech = qm.getQuestNpcSpeech(quest);
+    if (!speech) { qm.dispose(); return; }
+    token = speech.token;
+    pages = speech.pages;
+    if (pages.length == 0) {
+        var text = qm.getQuestText(quest, 1);
+        if (!text) { qm.dispose(); return; }
+        pages = [text];
+    }
+    waiting = true;
+    qm.sendNext(pages[page]);
+}
+function action(mode, type, selection) {
+    if (!waiting || mode != 1 || qm.getMapId() != field) { waiting = false; qm.dispose(); return; }
+    var speech = qm.getQuestNpcSpeech(quest);
+    if (!speech || speech.token != token) { waiting = false; qm.dispose(); return; }
+    page++;
+    if (page < pages.length) { qm.sendNext(pages[page]); return; }
+    waiting = false;
+    var progress = qm.getQuestProgress(quest, "NpcSpeech");
+    qm.setQuestProgress(quest, "NpcSpeech", progress ? progress + "/" + token : token);
+    qm.dispose();
+}

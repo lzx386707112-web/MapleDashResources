@@ -1,8 +1,15 @@
 function start() {
-    cm.sendYesNo("要透過次元傳送門返回六條岔道嗎？");
+    cm.sendYesNo("要透過次元傳送門返回魔法森林嗎？");
 }
 
 function action(mode, type, selection) {
-    if (mode == 1) cm.warp(104020000, "fromPantheon00");
+    if (mode == 1) {
+        var source = cm.getMapId();
+        var quests = [36746, 38181];
+        for (var i = 0; i < quests.length; i++) {
+            if (source == 400000001 && cm.getQuestStatus(quests[i]) == 1) cm.setQuestProgress(quests[i], "dimensionGatePending", "1");
+        }
+        cm.warp(101000000, "fromPantheon00");
+    }
     cm.dispose();
 }
