@@ -15,9 +15,9 @@ function start(mode, type, selection) {
         status--;
     }
     if (status == 0) {
-        qm.sendNext("请走只有国王和王后才知道的密道，把我的吊坠带到接见室去。");
+        qm.sendNext("请和我一起经过密道去见国王。接取后再与我对话，就能进入密道。");
     } else {
-        qm.forceStartQuest();
+        qm.startDataQuest(qm.getQuest());
         qm.dispose();
     }
 }
@@ -42,7 +42,7 @@ function end(mode, type, selection) {
             qm.dispose();
             return;
         }
-        qm.forceCompleteQuest();
+        qm.completeDataQuest(qm.getQuest());
         qm.dispose();
     }
 }
