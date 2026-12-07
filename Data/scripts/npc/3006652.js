@@ -9,6 +9,7 @@ function action(mode, type, selection) {
     waiting = false;
     if (cm.getMapId() == 410004100 && cm.getQuestStatus(36823) == 1 && (cm.getQuestProgress(36823, "guild") == "1")) {
         cm.setQuestProgress(36823, "merchant", "1");
+        cm.setQuestProgress(36823, "dummy", "1");
         cm.getPlayer().saveCharToDB();
     }
     cm.dispose();

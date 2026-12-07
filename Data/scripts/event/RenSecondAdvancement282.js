@@ -39,6 +39,7 @@ function monsterKilled(mob, eim, hasKiller) {
     else return;
     if (eim.getIntProperty("kills") < 4 || eim.getIntProperty("lotusha") != 1) return;
     api.setQuestProgress(36833, "battleCleared", "1");
+    api.setQuestProgress(36833, "dummy", "1");
     player.saveCharToDB();
     leave(eim, player);
 }
