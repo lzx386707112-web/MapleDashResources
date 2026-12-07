@@ -1,3 +1,4 @@
+var Commerce = Java.type("org.mapledash.commerci.ResourceData");
 var status = -1;
 var stage = "main";
 var selectedExchange = -1;
@@ -85,7 +86,8 @@ function showMain() {
     text += "持有：#b" + cm.itemQuantity(DENARO) + " 枚凯梅尔兹金币#k\r\n\r\n";
     if (hasPending(s)) text += "#L0##r领取本次航海收益#k#l\r\n";
     text += "#L1##b兑换漩涡装备#k#l";
-    cm.sendSimple(text);
+    if (hasPending(s)) cm.sendSimple(text, "commerci:complete", { coins: s.pendingCoins, experience: s.pendingExp, report: s.parts.slice(21, 27) });
+    else cm.sendSimple(text);
 }
 
 function claimVoyage() {
@@ -115,12 +117,14 @@ function claimVoyage() {
 
     s.exp += gainedExp;
     var levelsGained = 0;
-    while (s.level < 10 && s.exp >= 10000) {
-        s.exp -= 10000;
+    var tier = Math.max(0, Math.min(2, intValue(s.parts[2], 0)));
+    while (s.level < 10 && s.exp >= Commerce.get("vessel/" + tier + "/level/" + (s.level + 1))["sailing exp"]) {
+        s.exp -= Commerce.get("vessel/" + tier + "/level/" + (s.level + 1))["sailing exp"];
         s.level++;
         levelsGained++;
     }
     if (s.level >= 10) s.exp = 0;
+    s.parts[7] = String(Commerce.get("vessel/" + tier + "/level/" + s.level).cargo);
     s.pendingCoins = 0;
     s.pendingExp = 0;
     s.pendingItem = 0;

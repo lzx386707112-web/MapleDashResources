@@ -5,24 +5,11 @@ var minLevel = 140, maxLevel = GameConfig.getServerInt("mxj_max_level");
 var exitMap = 865000001;
 var recruitMap = 865000001;
 var stateAreaId = 32010;
-var routeMaps = [865000100, 865000200, 865000300, 865000400, 865000501, 865000900];
-var routeNames = ["多尔切", "露娜", "罗萨", "赫尔", "里恩", "北方海域"];
-var routeMinutes = [3, 5, 7, 9, 11, 13];
-var bossLoot = [5062000, 5570000, 1012438, 1022211, 1032224, 1122269, 1132247];
-var routeWaves = [
-    [{ mob: 9390800, count: 9 }, { mob: 9390806, count: 12 }, { mob: 9390803, count: 3, waterX: 320 }],
-    [{ mob: 9390800, count: 12 }, { mob: 9390807, count: 12 }, { mob: 9390803, count: 3, waterX: 320 }],
-    [{ mob: 9390806, count: 12 }, { mob: 9390807, count: 15 }, { mob: 9390803, count: 3, waterX: 320 }],
-    [{ mob: 9390806, count: 15 }, { mob: 9390808, count: 15 }, { mob: 9390803, count: 3, waterX: 320 }, { mob: 9390804, count: 3, waterX: 350 }],
-    [{ mob: 9390807, count: 15 }, { mob: 9390808, count: 15 }, { mob: 9390803, count: 3, waterX: 320 }, { mob: 9390806, count: 15 }, { mob: 9390804, count: 3, waterX: 350 }],
-    [{ mob: 9390808, count: 15 }, { mob: 9390807, count: 15 }, { mob: 9390803, count: 3, waterX: 320 }, { mob: 9390806, count: 15 }, { mob: 9390804, count: 3, waterX: 350 }]
-];
-var spawnXs = [-300, -180, -60, 60, 180];
-var waterSpawnOffsets = [-400, 0, 400];
-var waterSurfaceSearchY = 400;
+var routeMaps = [865000100, 865000200, 865000300, 865000400, 865000501, 865000900, 865000502, 865000505, 865000508];
+var routeNames = ["多尔切", "露娜", "罗萨", "赫尔", "里恩", "维多利亚港"];
+var Commerce = Java.type("org.mapledash.commerci.ResourceData");
+var hpMultipliers = [1, 8, 20, 60, 130, 200, 20, 20, 20];
 var maxLobbies = 8;
-var LifeFactory = Java.type('org.gms.server.life.LifeFactory');
-var Point = Java.type('java.awt.Point');
 var Short = Java.type('java.lang.Short');
 
 function init() {}
@@ -52,11 +39,15 @@ function getEligibleParty(party) {
 
 function setup(difficulty, lobbyId) {
     var route = parseInt(difficulty) - 1;
-    if (route < 0 || route >= routeMaps.length) route = 0;
+    if (route < 0 || route >= routeMaps.length) throw new Error("Invalid voyage route");
     var eim = em.newInstance("CommerciVoyage" + lobbyId);
     eim.setIntProperty("route", route);
     eim.setIntProperty("wave", 0);
-    eim.setIntProperty("waveCount", routeWaves[route].length);
+    eim.setIntProperty("actualElapsed", 0);
+    eim.setIntProperty("monstersDefeated", 0);
+    eim.setIntProperty("hordeActive", 0);
+    eim.setIntProperty("grossoSpawned", 0);
+    eim.setIntProperty("livyatanSpawned", 0);
     eim.setIntProperty("waveTransition", 0);
     eim.setIntProperty("finished", 0);
     eim.setIntProperty("bossDefeated", 0);
@@ -68,66 +59,115 @@ function setup(difficulty, lobbyId) {
     return eim;
 }
 
-function spawnWaterMonster(map, monster, waveData, index) {
-    var x = waveData.waterX + waterSpawnOffsets[index % waterSpawnOffsets.length];
-    var searchPoint = new Point(x, waterSurfaceSearchY);
-    var foothold = map.getFootholds().findBelow(searchPoint);
-    if (foothold != null) monster.setFh(foothold.getId());
-    map.spawnMonsterOnGroundBelow(monster, searchPoint);
-}
-
-function spawnWave(eim) {
-    var route = eim.getIntProperty("route"), wave = eim.getIntProperty("wave");
-    if (eim.isEventCleared() || eim.getIntProperty("finished") != 0 || wave >= routeWaves[route].length) return;
-    var waveData = routeWaves[route][wave];
-    var map = eim.getInstanceMap(routeMaps[route]);
-    for (var i = 0; i < waveData.count; i++) {
-        var monster = LifeFactory.getMonster(waveData.mob);
-        if (waveData.waterX != null) {
-            spawnWaterMonster(map, monster, waveData, i);
-        } else {
-            map.spawnMonsterOnGroundBelow(monster, new Point(spawnXs[i % spawnXs.length], 0));
-        }
+function resourceRoute(route) { return route < 6 ? route : route + 94; }
+function eventMap(eim) { return eim.getInstanceMap(routeMaps[eim.getIntProperty("route")]); }
+function setSail(eim, moving) {
+    var players = eim.getPlayers(), tier = 0;
+    if (players.size() > 0) {
+        var raw = players.get(0).getAreaInfos().get(stateKey());
+        if (raw != null) tier = Math.max(0, Math.min(2, intValue(String(raw).split("|")[2], 0)));
     }
-    eim.setIntProperty("waveTransition", 0);
-    eim.dropMessage(5, "[航海] " + routeNames[route] + "第 " + (wave + 1) + "/" + routeWaves[route].length + " 波开始，共 " + waveData.count + " 只怪物。");
+    eim.setIntProperty("vesselTier", tier);
+    if (players.size() > 0) eim.setIntProperty("vesselLevel", intValue(String(players.get(0).getAreaInfos().get(stateKey())).split("|")[3], 1));
+    var map = eventMap(eim), sail = map.getReactorByName("sail");
+    var ship = map.getReactorByName("ship"), cannon = map.getReactorByName("cannon");
+    if (ship != null && ship.getState() != tier) ship.resetReactorActions(tier);
+    if (cannon != null && cannon.getState() != tier) cannon.resetReactorActions(tier);
+    var sailState = tier + (moving ? 3 : 0);
+    if (sail != null && sail.getState() != sailState) sail.resetReactorActions(sailState);
 }
+function hasMob(data, id) {
+    for (var key in data.mob) if (data.mob[key] == id) return true;
+    return false;
+}
+function spawnMob(eim, id, x, y) {
+    var multiplier = id == 9390825 || id == 9390826 ? 20 : id == 9390857 ? 80 : id == 9390859 ? 160 : 1;
+    var hp = id == 9390858 ? 1 : 1000000000 * hpMultipliers[eim.getIntProperty("route")] * multiplier;
+    return eventMap(eim).spawnMob(id, x, y, false, hp);
+}
+function spawnWave(eim) {
+    if (eim.getIntProperty("finished") != 0 || eim.getIntProperty("hordeActive") != 0) return;
+    var remainingVoyage = eim.getIntProperty("remainingVoyage") - 7000;
+    eim.setIntProperty("remainingVoyage", remainingVoyage);
+    eim.setIntProperty("actualElapsed", eim.getIntProperty("actualElapsed") + 7000);
+    if (remainingVoyage <= 0) { completeVoyage(eim, true); return; }
+    var route = eim.getIntProperty("route"), data = Commerce.get("local/" + resourceRoute(route));
+    var progress = (eim.getIntProperty("duration") - remainingVoyage) * 100 / eim.getIntProperty("duration");
+    if (route >= 6 && remainingVoyage <= 57000) progress = 100;
+    var times = [];
+    for (var time in data["time adv"]) times.push(parseInt(time) * 1000);
+    if (route >= 6) times = [40000, 50000];
+    if (times.length == 0) throw new Error("Missing voyage horde time");
+    var limit = times[Math.floor(Math.random() * times.length)];
+    eim.setIntProperty("hordeLimit", limit);
+    eim.restartEventTimer(limit);
+    eim.setIntProperty("hordeActive", 1);
+    eim.setIntProperty("wave", eim.getIntProperty("wave") + 1);
+    setSail(eim, false);
+    if (progress >= 45 && eim.getIntProperty("grossoSpawned") == 0 && hasMob(data, 9390857)) {
+        eim.setIntProperty("grossoSpawned", 1);
+        spawnMob(eim, 9390857, 285, 365);
+        spawnMob(eim, 9390858, 48, 395);
+    } else if (progress >= 90 && eim.getIntProperty("livyatanSpawned") == 0 && hasMob(data, 9390859)) {
+        eim.setIntProperty("livyatanSpawned", 1);
+        spawnMob(eim, 9390859, 635, 365);
+    } else if (Math.random() < 0.30) {
+        spawnMob(eim, hasMob(data, 9390826) && Math.random() < 0.5 ? 9390826 : 9390825, 635, 365);
+    } else {
+        var mix = Math.random() < 0.5, pirates = Math.random() < 0.5;
+        var x = Math.random() < 0.5 ? 421 : -200, y = x == 421 ? 100 : 235;
+        for (var i = 0; i < 30; i++) spawnMob(eim, mix ? (i < 15 ? 9390823 : 9390824) : (pirates ? 9390823 : 9390824), x, y);
+    }
+    eim.dropMessage(5, "[航海] 第 " + eim.getIntProperty("wave") + " 波，限时 " + (limit / 1000) + " 秒。");
 
+}
 function afterSetup(eim) {
-    spawnWave(eim);
-    eim.startEventTimer(routeMinutes[eim.getIntProperty("route")] * 60000);
+    var data = Commerce.get("local/" + resourceRoute(eim.getIntProperty("route")));
+    eim.setIntProperty("duration", data["time sec"] * 1000);
+    eim.setIntProperty("remainingVoyage", data["time sec"] * 1000);
+    eim.startEventTimer(data["time sec"] * 1000);
+    setSail(eim, true);
+    eim.dropMessage(5, "[航海] 已出航。每波限时击退敌人；提前击退可缩短航程。");
+    eim.schedule("spawnWave", 7000);
 }
 function playerEntry(eim, player) { player.changeMap(eim.getMapInstance(routeMaps[eim.getIntProperty("route")]), 0); }
-function scheduledTimeout(eim) { completeVoyage(eim, false); }
+function scheduledTimeout(eim) { if (eim.getIntProperty("hordeActive") != 0) failVoyage(eim); else completeVoyage(eim, true); }
 function changedMap(eim, player, mapid) {
     if (mapid != routeMaps[eim.getIntProperty("route")]) {
+        abandonVoyage(player);
         eim.unregisterPlayer(player);
         if (eim.getPlayerCount() < 1) end(eim);
     }
 }
 function changedLeader(eim, leader) {}
-function playerDead(eim, player) {}
-function playerRevive(eim, player) {}
-function playerDisconnected(eim, player) { eim.unregisterPlayer(player); if (eim.getPlayerCount() < 1) end(eim); }
-function leftParty(eim, player) {}
-function disbandParty(eim) { end(eim); }
+function playerDead(eim, player) { failVoyage(eim); }
+function playerRevive(eim, player) { failVoyage(eim); }
+function playerDisconnected(eim, player) { abandonVoyage(player); if (eim.getIntProperty("route") >= 6) failVoyage(eim); eim.unregisterPlayer(player); if (eim.getPlayerCount() < 1) end(eim); }
+function leftParty(eim, player) { if (eim.getIntProperty("route") >= 6) failVoyage(eim); playerExit(eim, player); if (eim.getPlayerCount() < 1) end(eim); }
+function disbandParty(eim) { failVoyage(eim); }
 function monsterValue(eim, mobId) { return 1; }
 function playerUnregistered(eim, player) {}
-function playerExit(eim, player) { eim.unregisterPlayer(player); player.changeMap(exitMap, 0); }
+function playerExit(eim, player) { abandonVoyage(player); eim.unregisterPlayer(player); player.changeMap(exitMap, 0); }
 
 function monsterKilled(mob, eim) {
-    var route = eim.getIntProperty("route"), map = eim.getInstanceMap(routeMaps[route]);
-    if (mob.getId() == 9390803 || mob.getId() == 9390804) eim.setIntProperty("bossDefeated", 1);
-    if (map.countMonsters() > 0 || eim.getIntProperty("waveTransition") != 0 || eim.getIntProperty("finished") != 0) return;
-    eim.setIntProperty("waveTransition", 1);
-    var wave = eim.getIntProperty("wave") + 1;
-    if (wave < routeWaves[route].length) {
-        eim.setIntProperty("wave", wave);
-        eim.dropMessage(5, "[航海] 本波已清除，下一波将在 2 秒后开始。");
-        eim.schedule("spawnWave", 2000);
-        return;
-    }
-    completeVoyage(eim, true);
+    if (eim.getIntProperty("finished") != 0 || eim.getIntProperty("hordeActive") == 0) return;
+    if (eim.getTimeLeft() <= 0) { failVoyage(eim); return; }
+    eim.setIntProperty("monstersDefeated", eim.getIntProperty("monstersDefeated") + 1);
+    var map = eventMap(eim);
+    if (mob.getId() == 9390857 || mob.getId() == 9390859) eim.setIntProperty("bossDefeated", 1);
+    if (mob.getId() == 9390857) map.killMonster(9390858);
+    if (eim.getIntProperty("hordeActive") == 0) return;
+    if (map.countMonsters() > 0) return;
+    eim.setIntProperty("hordeActive", 0);
+    var shortened = Math.max(0, eim.getTimeLeft());
+    eim.setIntProperty("actualElapsed", eim.getIntProperty("actualElapsed") + eim.getIntProperty("hordeLimit") - shortened);
+    var remaining = Math.max(0, eim.getIntProperty("remainingVoyage") - eim.getIntProperty("hordeLimit"));
+    eim.setIntProperty("remainingVoyage", remaining);
+    setSail(eim, true);
+    if (remaining <= 0) { completeVoyage(eim, true); return; }
+    eim.restartEventTimer(remaining);
+    eim.dropMessage(5, "[航海] 威胁已清除，航程缩短 " + Math.floor(shortened / 1000) + " 秒，7 秒后继续。");
+    eim.schedule("spawnWave", 7000);
 }
 
 function stateKey() { return Short.valueOf(String(stateAreaId)); }
@@ -162,20 +202,9 @@ function saveCompletedVoyage(player, route, rewardPercent, bossDefeated) {
     var state = parseState(player.getAreaInfos().get(key));
     if (state == null || state.active != 1 || state.activeRoute != route) return;
     var reward = Math.max(1, Math.floor(state.activeReward * rewardPercent / 100));
-    if (bossDefeated && Math.random() < 0.25) reward += 5 + Math.floor(Math.random() * 11);
     state.pendingCoins += reward;
     state.pendingExp += state.activeExp;
-    state.counts[route] = intValue(state.counts[route], 0) + 1;
-    if (bossDefeated && route >= 3 && state.pendingItem == 0 && Math.random() < 0.10) {
-        state.pendingItem = bossLoot[Math.floor(Math.random() * bossLoot.length)];
-        state.pendingItemQty = 1;
-    }
-    var cargoUsed = 0;
-    for (var i = 0; i < state.cargo.length; i++) cargoUsed += intValue(state.cargo[i], 0);
-    if (bossDefeated && cargoUsed < state.cargoCap && Math.random() < 0.15) {
-        var rareGood = Math.random() < 0.5 ? 4 : 5;
-        state.cargo[rareGood] = intValue(state.cargo[rareGood], 0) + 1;
-    }
+    if (route < 6) state.counts[route] = intValue(state.counts[route], 0) + 1;
     state.parts[9] = state.counts.join(",");
     state.parts[11] = state.cargo.join(",");
     state.parts[12] = String(state.pendingCoins);
@@ -190,27 +219,48 @@ function saveCompletedVoyage(player, route, rewardPercent, bossDefeated) {
     player.getAreaInfos().put(key, state.parts.join("|"));
 }
 
+function abandonVoyage(player) {
+    var state = parseState(player.getAreaInfos().get(stateKey()));
+    if (state == null || state.active != 1) return;
+    state.parts[16] = "0"; state.parts[17] = "-1"; state.parts[18] = "0";
+    state.parts[19] = "0"; state.parts[20] = "0";
+    player.getAreaInfos().put(stateKey(), state.parts.join("|"));
+}
 function completeVoyage(eim, clearedAllWaves) {
     if (eim.getIntProperty("finished") != 0) return;
     eim.setIntProperty("finished", 1);
-    var route = eim.getIntProperty("route");
-    var rewardPercent = 100;
-    if (!clearedAllWaves) {
-        var remaining = routeWaves[route].length - eim.getIntProperty("wave");
-        rewardPercent = Math.max(50, 100 - remaining * 10);
-    }
+    eim.setIntProperty("hordeActive", 0);
+    eim.stopEventTimer();
     var players = eim.getPlayers();
     for (var i = 0; i < players.size(); i++) {
-        saveCompletedVoyage(players.get(i), route, rewardPercent, eim.getIntProperty("bossDefeated") != 0);
+        var player = players.get(i);
+        saveCompletedVoyage(player, eim.getIntProperty("route"), 100, false);
+        var state = parseState(player.getAreaInfos().get(stateKey()));
+        if (state != null) {
+            state.parts[21] = String(eim.getIntProperty("duration"));
+            state.parts[22] = String(eim.getIntProperty("actualElapsed"));
+            state.parts[23] = String(eim.getIntProperty("monstersDefeated"));
+            state.parts[24] = String(eim.getIntProperty("route"));
+            player.getAreaInfos().put(stateKey(), state.parts.join("|"));
+        }
     }
-    if (clearedAllWaves) {
-        eim.dropMessage(5, "[航海] 所有威胁已清除，提前到港。请回交易所向仔北卢领取收益。");
-        eim.stopEventTimer();
-    } else {
-        eim.dropMessage(5, "[航海] 已到达目的地，未清除的威胁造成了 " + (100 - rewardPercent) + "% 货损。请向仔北卢领取收益。");
-    }
-    eim.schedule("finishVoyage", 3000);
+    eventMap(eim).killAllMonsters();
+    setSail(eim, false);
+    eim.dropMessage(5, "[航海] 已安全到港，请回交易所领取收益。");
     eim.setEventCleared();
+    eim.schedule("finishVoyage", 3000);
+}
+function failVoyage(eim) {
+    if (eim.getIntProperty("finished") != 0) return;
+    eim.setIntProperty("finished", 1);
+    eim.setIntProperty("hordeActive", 0);
+    eim.stopEventTimer();
+    var players = eim.getPlayers();
+    for (var i = 0; i < players.size(); i++) abandonVoyage(players.get(i));
+    eventMap(eim).killAllMonsters();
+    setSail(eim, false);
+    eim.dropMessage(5, "[航海] 航行失败，已消耗的能源和货物不返还。");
+    eim.schedule("finishVoyage", 3000);
 }
 
 function finishVoyage(eim) { end(eim); }
@@ -220,7 +270,7 @@ function end(eim) {
     for (var i = players.size() - 1; i >= 0; i--) playerExit(eim, players.get(i));
     eim.dispose();
 }
-function clearPQ(eim) { eim.setEventCleared(); }
+function clearPQ(eim) { completeVoyage(eim, true); }
 function allMonstersDead(eim) {}
 function cancelSchedule() {}
 function dispose(eim) {}
