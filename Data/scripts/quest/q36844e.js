@@ -27,6 +27,7 @@ function end(mode, type, selection) {
         action(mode, type, selection);
         return;
     }
+    if (!quest.canComplete(qm.getPlayer(), 0)) { start(mode, type, selection); return; }
     if (qm.getJobId() != 16111 || !quest.canComplete(qm.getPlayer(), 0)) {
         qm.dispose();
         return;

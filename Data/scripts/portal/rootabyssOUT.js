@@ -1,5 +1,9 @@
 var leaving = false;
 function enter(pi) {
+    if (pi.getMapId() == 105200000) {
+        pi.warp(105040000, "root00");
+        return true;
+    }
     var eim = pi.getEventInstance();
     if (!eim) return false;
     var map = pi.getMapId();

@@ -27,6 +27,7 @@ function end(mode, type, selection) {
         action(mode, type, selection);
         return;
     }
+    if (qm.getMapId() != 410000230) { start(mode, type, selection); return; }
     if (qm.getMapId() != 410000230 || qm.getJobId() != 16110 || !quest.canComplete(qm.getPlayer(), 3006667)) {
         qm.dispose();
         return;

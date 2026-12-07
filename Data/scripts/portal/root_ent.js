@@ -1,5 +1,5 @@
 function enter(pi) {
-    if (pi.getMapId() != 105010000) return false;
+    if (pi.getMapId() != 105040000) return false;
     if (pi.getQuestStatus(30000) == 0) {
         pi.sendOk(pi.getQuestText(30000, 0)); pi.dispose(); return false;
     }
