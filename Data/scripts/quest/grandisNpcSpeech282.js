@@ -4,10 +4,12 @@ var pages = [];
 var page = 0;
 var waiting = false;
 var field = 0;
-function end() {
-    start();
+function end(mode, type, selection) {
+    if (waiting) { action(mode, type, selection); return; }
+    start(mode, type, selection);
 }
-function start() {
+function start(mode, type, selection) {
+    if (waiting) { action(mode, type, selection); return; }
     field = qm.getMapId();
     quest = qm.getQuest();
     var speech = qm.getQuestNpcSpeech(quest);
