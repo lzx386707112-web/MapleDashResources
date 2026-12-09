@@ -1,1 +1,5 @@
 Data/UI/Enchant.img filter=lfs diff=lfs merge=lfs -text
+Data/Effect/_Canvas/ItemEff.img filter=lfs diff=lfs merge=lfs -text
+Data/Etc/_Canvas/BossLucid.img filter=lfs diff=lfs merge=lfs -text
+Data/Skill/FieldSkill.img filter=lfs diff=lfs merge=lfs -text
+Data/Skill/_Canvas/FieldSkill.img filter=lfs diff=lfs merge=lfs -text

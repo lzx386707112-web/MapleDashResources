@@ -4,6 +4,9 @@ var pages = [];
 var page = 0;
 var waiting = false;
 var field = 0;
+function end() {
+    start();
+}
 function start() {
     field = qm.getMapId();
     quest = qm.getQuest();
