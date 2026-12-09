@@ -1,0 +1,173 @@
+var isPq = true;
+var minPlayers = 1, maxPlayers = 30;
+const GameConfig = Java.type('org.gms.config.GameConfig');
+var minLevel = 140, maxLevel = GameConfig.getServerInt("mxj_max_level");
+var entryMap = 271041100;
+var exitMap = 271040000;
+var recruitMap = 271040000;
+var clearMap = 271040000;
+
+var minMapId = 271041100;
+var maxMapId = 271041300;
+
+var eventTime = 30;
+
+const maxLobbies = 1;
+
+function init() {
+    setEventRequirements();
+}
+
+function getMaxLobbies() {
+    return maxLobbies;
+}
+
+function setEventRequirements() {
+    var reqStr = "";
+
+    reqStr += "\r\n    Number of players: ";
+    reqStr += (maxPlayers - minPlayers >= 1) ? minPlayers + " ~ " + maxPlayers : minPlayers;
+
+    reqStr += "\r\n    Level range: ";
+    reqStr += (maxLevel - minLevel >= 1) ? minLevel + " ~ " + maxLevel : minLevel;
+
+    reqStr += "\r\n    Time limit: ";
+    reqStr += eventTime + " minutes";
+
+    em.setProperty("party", reqStr);
+}
+
+function setEventExclusives(eim) {
+    eim.setExclusiveItems([]);
+}
+
+function setEventRewards(eim) {
+    eim.setEventRewards(1, [], []);
+    eim.setEventClearStageExp([]);
+    eim.setEventClearStageMeso([]);
+}
+
+function afterSetup(eim) {}
+
+function setup(channel) {
+    var eim = em.newInstance("CygnusEasyBattle" + channel);
+    eim.setProperty("canJoin", 1);
+    eim.setProperty("defeatedBoss", 0);
+
+    var level = 1;
+    var map = eim.getInstanceMap(entryMap);
+    eim.getInstanceMap(271041300).resetPQ(level);
+    map.resetPQ(level);
+    spawnNext(map, 8850111);
+
+    eim.startEventTimer(eventTime * 60000);
+    setEventRewards(eim);
+    setEventExclusives(eim);
+
+    return eim;
+}
+
+function playerEntry(eim, player) {
+    eim.dropMessage(5, "[Expedition] " + player.getName() + " has entered the map.");
+    var map = eim.getMapInstance(entryMap);
+    player.changeMap(map, map.getPortal(0));
+}
+
+function scheduledTimeout(eim) {
+    end(eim);
+}
+
+function changedMap(eim, player, mapid) {
+    if (mapid != entryMap && mapid != 271041300) {
+        if (eim.isExpeditionTeamLackingNow(true, minPlayers, player)) {
+            eim.unregisterPlayer(player);
+            eim.dropMessage(5, "[Expedition] Either the leader has quit the expedition or there is no longer the minimum number of members required to continue it.");
+            end(eim);
+        } else {
+            eim.dropMessage(5, "[Expedition] " + player.getName() + " has left the instance.");
+            eim.unregisterPlayer(player);
+        }
+    }
+}
+
+function changedLeader(eim, leader) {}
+
+function playerDead(eim, player) {}
+
+function playerRevive(eim, player) {
+    changedMap(eim, player, exitMap);
+}
+
+function playerDisconnected(eim, player) {
+    changedMap(eim, player, exitMap);
+}
+
+function leftParty(eim, player) {}
+
+function disbandParty(eim) {}
+
+function monsterValue(eim, mobId) {
+    return 1;
+}
+
+function playerUnregistered(eim, player) {}
+
+function playerExit(eim, player) {
+    eim.unregisterPlayer(player);
+    player.changeMap(exitMap, 0);
+}
+
+function end(eim) {
+    eim.stopEventTimer();
+    var party = eim.getPlayers();
+    for (var i = party.size() - 1; i >= 0; i--) {
+        playerExit(eim, party.get(i));
+    }
+    eim.dispose();
+}
+
+function giveRandomEventReward(eim, player) {
+    eim.giveEventReward(player);
+}
+
+function clearPQ(eim) {
+    eim.stopEventTimer();
+    eim.getMapInstance(entryMap).killAllMonsters();
+    eim.getMapInstance(271041300).killAllMonsters();
+    eim.setEventCleared();
+}
+
+function monsterKilled(mob, eim, hasKiller) {
+    if (hasKiller === false || eim.getIntProperty("defeatedBoss") != 0 ||
+        mob.getObjectId() != eim.getIntProperty("stageMonster")) return;
+    var nextMobId = getNextMobId(mob.getId());
+    if (nextMobId > 0) {
+        spawnNext(mob.getMap(), nextMobId);
+        return;
+    }
+
+    if (mob.getId() == 8850111) {
+        eim.setIntProperty("defeatedBoss", 1);
+        eim.showClearEffect(mob.getMap().getId());
+        eim.clearPQ();
+        eim.dispatchRaiseQuestMobCount(8850111, entryMap);
+    }
+}
+
+function getNextMobId(mobId) {
+    return 0;
+}
+
+function spawnNext(map, mobId) {
+    const LifeFactory = Java.type('org.gms.server.life.LifeFactory');
+    const Point = Java.type('java.awt.Point');
+    var monster = LifeFactory.getMonster(mobId);
+    map.spawnMonsterOnGroundBelow(monster, new Point(-160, 115));
+    map.getEventInstance().setIntProperty("stageMonster", monster.getObjectId());
+}
+
+function allMonstersDead(eim) {}
+
+function cancelSchedule() {}
+
+function dispose(eim) {}

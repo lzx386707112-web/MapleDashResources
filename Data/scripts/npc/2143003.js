@@ -55,8 +55,10 @@ function action(mode, type, selection) {
                 }
             } else if (expedition.isInProgress()) { //Only if the expedition is in progress
                 if (expedition.contains(player)) { //If you're registered, warp you in
-                    var eim = em.getInstance(expedName + player.getClient().getChannel());
-                    if (eim.getIntProperty("canJoin") == 1) {
+                    var easyManager = cm.getEventManager("CygnusEasyBattle");
+                    var eim = easyManager == null ? null : easyManager.getInstance("CygnusEasyBattle" + player.getClient().getChannel());
+                    if (eim == null) eim = em.getInstance("CygnusBattle" + player.getClient().getChannel());
+                    if (eim != null && eim.getIntProperty("canJoin") == 1) {
                         eim.registerPlayer(player);
                     } else {
                         cm.sendOk("你的远征队已经开始对抗" + expedBoss + "的战斗。让我们为这些勇敢的灵魂祈祷。");
@@ -130,7 +132,7 @@ function action(mode, type, selection) {
                     return;
                 }
 
-                cm.sendOk("探险队将开始，现在将由护送你前往 #b" + expedMap + "#k。");
+                cm.sendSimple("请选择希纳斯的挑战难度：#b\r\n#L0#简单#l\r\n#L1#普通#l");
                 status = 4;
             } else if (selection == 3) {
                 const PacketCreator = Java.type('org.gms.util.PacketCreator');
@@ -141,6 +143,12 @@ function action(mode, type, selection) {
 
             }
         } else if (status == 4) {
+            status = 5;
+            if ((selection != 0 && selection != 1) || expedition == null || !expedition.isLeader(player) || expedition.isInProgress()) {
+                cm.dispose();
+                return;
+            }
+            em = cm.getEventManager(selection == 0 ? "CygnusEasyBattle" : "CygnusBattle");
             if (em == null) {
                 cm.sendOk("事件无法初始化，请在论坛上报告此问题。");
                 cm.dispose();
