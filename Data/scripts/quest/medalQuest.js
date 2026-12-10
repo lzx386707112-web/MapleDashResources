@@ -13,6 +13,7 @@ function grantMedal() {
     var medal = 0;
     try { medal = qm.getMedalId(); } catch (e) { medal = 0; }
     if (medal > 0) {
+        if (qm.haveItemWithId(medal, true)) return true;
         if (!qm.canHold(medal, 1)) {
             qm.sendOk("你的装备栏没有空位。#b请先清出一个格子#k，再来领取勋章。");
             qm.dispose();
