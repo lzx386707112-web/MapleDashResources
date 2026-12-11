@@ -1,5 +1,5 @@
 var bossMaps = Array(
-    Array(410002060, 500000, "监视者卡洛斯                #r（消耗50万金币）#b", 8880803, -1, 900, 325),
+    Array(410005005, 500000, "监视者卡洛斯·入口        #r（消耗50万金币）#b", 0, -1, 0, 0),
 );
 
 var entryItems = Array(
@@ -89,7 +89,7 @@ function levelBoss(selection) {
         return;
     }
 
-    if (targetMap.getMonsterById(bossId) == null) {
+    if (bossId > 0 && targetMap.getMonsterById(bossId) == null) {
         if (!cm.spawnMonsterOnGroundBelowIfMissing(targetMap, bossId, bossX, bossY)) {
             cm.sendOk("Boss 数据 " + bossId + " 未被当前服务端加载。"
                 + "\r\n普通WZ：" + getServerResourceStatus("wz/Mob.wz/" + bossId + ".img.xml")

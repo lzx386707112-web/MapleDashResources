@@ -14,25 +14,30 @@ var routeEnergy = [];
 for (var energyIndex = 0; energyIndex < 6; energyIndex++) routeEnergy.push(Commerce.get("local/" + energyIndex).energy);
 var routeExperience = [150, 300, 450, 650, 850, 1250, 450, 450, 450];
 var routeMinutes = [];
-for (var routeIndex = 0; routeIndex < 6; routeIndex++) routeMinutes.push(Math.ceil(Commerce.get("local/" + routeIndex)["time sec"] / 60));
+var routeSeconds = [];
+for (var routeIndex = 0; routeIndex < 6; routeIndex++) {
+    routeSeconds.push(Commerce.get("local/" + routeIndex)["time sec"]);
+    routeMinutes.push(Math.ceil(routeSeconds[routeIndex] / 60));
+}
 var routeUnlockCost = [0];
 for (var unlockIndex = 1; unlockIndex < 6; unlockIndex++) routeUnlockCost.push(Commerce.get("local/" + unlockIndex).active.coin);
 var routeBaseReward = [20, 30, 45, 80, 150, 250, 45, 45, 45];
 routeNames.push("金航路", "猎人航路", "丝绸航路");
 for (var groupRoute = 100; groupRoute <= 102; groupRoute++) {
     routeEnergy.push(Commerce.get("local/" + groupRoute).energy);
+    routeSeconds.push(Commerce.get("local/" + groupRoute)["time sec"]);
     routeMinutes.push(Math.ceil(Commerce.get("local/" + groupRoute)["time sec"] / 60));
 }
 var shipNames = ["货船", "帆船", "无型舰"];
 var tierCargoLimit = [4, 4, 6];
 var tierEnergyLimit = [100, 100, 120];
 var goods = [
-    { name: "肥皂", currency: "meso", cost: 100000, profit: [2, 3, 4, 5, 6, 7] },
-    { name: "皮革", currency: "meso", cost: 250000, profit: [1, 4, 6, 7, 8, 10] },
-    { name: "香草", currency: "meso", cost: 400000, profit: [1, 2, 7, 10, 11, 13] },
-    { name: "海鲜", currency: "meso", cost: 600000, profit: [2, 2, 4, 9, 12, 15] },
-    { name: "藏宝图", currency: "denaro", cost: 30, profit: [10, 12, 16, 20, 28, 40] },
-    { name: "五色鳞片", currency: "denaro", cost: 50, profit: [14, 18, 22, 28, 40, 65] }
+    { itemId: 3100000, name: "克梅勒茲產肥皂", currency: "meso", cost: 100000, profit: [2, 3, 4, 5, 6, 7] },
+    { itemId: 3100001, name: "高品質皮革", currency: "meso", cost: 250000, profit: [1, 4, 6, 7, 8, 10] },
+    { itemId: 3100003, name: "珍貴的藥草", currency: "meso", cost: 400000, profit: [1, 2, 7, 10, 11, 13] },
+    { itemId: 3100008, name: "鮮魚罐頭", currency: "meso", cost: 600000, profit: [2, 2, 4, 9, 12, 15] },
+    { itemId: 3100011, name: "寶物地圖", currency: "denaro", cost: 30, profit: [10, 12, 16, 20, 28, 40] },
+    { itemId: 3100010, name: "五色鱗片", currency: "denaro", cost: 50, profit: [14, 18, 22, 28, 40, 65] }
 ];
 var Short = Java.type("java.lang.Short");
 var SimpleDateFormat = Java.type("java.text.SimpleDateFormat");
@@ -218,6 +223,7 @@ function showGoods() {
         text += "#L" + i + "##b" + goods[i].name + "#k#l - " + currencyText(goods[i]);
         text += "，今日剩余 #r" + s.stock[i] + "#k\r\n";
     }
+    text += "\r\n#L100##b装货完成，选择航线#k#l";
     commerceSimple(text);
 }
 
@@ -512,9 +518,9 @@ function action(mode, type, selection) {
 
 function commerceSimple(text) { cm.sendSimple(text, "commerci:" + stage, commerceModel()); }
 function commerceYesNo(text) { cm.sendYesNo(text, "commerci:" + stage, commerceModel()); }
-function commerceOk(text) { cm.sendOk(text, "commerci:notice"); }
+function commerceOk(text) { cm.sendOk(text, "commerci:notice", commerceModel()); }
 
 function commerceModel() {
     var s = loadState(cm.getPlayer());
-    return { state: s, goods: goods, routes: routeNames, energy: routeEnergy, minutes: routeMinutes, experience: routeExperience, ship: shipNames[s.tier], coins: cm.itemQuantity(DENARO), selectedRoute: selectedRoute, reward: selectedRoute >= 0 ? cargoReward(s, selectedRoute) : 0 };
+    return { state: s, goods: goods, routes: routeNames, energy: routeEnergy, minutes: routeMinutes, seconds: routeSeconds, experience: routeExperience, ship: shipNames[s.tier], coins: cm.itemQuantity(DENARO), selectedRoute: selectedRoute, selectedGood: selectedGood, reward: selectedRoute >= 0 ? cargoReward(s, selectedRoute) : 0 };
 }

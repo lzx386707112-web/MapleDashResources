@@ -1,9 +1,16 @@
-// 三张梅格耐斯战斗图里的出口门，回到入口大厅 401060400。
-// 客户端 IMG：401060100/401060200/401060300 的 portal script 均为 pt_magnusDoor。
+var pending = false;
 function enter(pi) {
     var map = pi.getMapId();
     if (map != 401060100 && map != 401060200 && map != 401060300) return false;
-    pi.playPortalSound();
-    pi.warp(401060400, 0);
+    if (pi.mapMobCount() > 0) { pi.playerMessage(5, "戰鬥進行中。想要退場的話請點擊傳送點。"); return true; }
+    pending = true;
+    pi.sendYesNo("結束戰鬥，要出去了嗎？");
     return true;
+}
+function action(mode, type, selection) {
+    if (!pending) return;
+    pending = false;
+    var map = pi.getMapId();
+    if (mode == 1 && (map == 401060100 || map == 401060200 || map == 401060300)) pi.warp(401060000, 1);
+    pi.dispose();
 }

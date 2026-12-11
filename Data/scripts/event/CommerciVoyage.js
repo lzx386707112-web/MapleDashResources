@@ -6,7 +6,7 @@ var exitMap = 865000001;
 var recruitMap = 865000001;
 var stateAreaId = 32010;
 var routeMaps = [865000100, 865000200, 865000300, 865000400, 865000501, 865000900, 865000502, 865000505, 865000508];
-var routeNames = ["多尔切", "露娜", "罗萨", "赫尔", "里恩", "维多利亚港"];
+var routeNames = ["多尔切", "露娜", "罗萨", "赫尔", "里恩", "维多利亚港", "金航路", "猎人航路", "丝绸航路"];
 var Commerce = Java.type("org.mapledash.commerci.ResourceData");
 var hpMultipliers = [1, 8, 20, 60, 130, 200, 20, 20, 20];
 var maxLobbies = 8;
@@ -42,6 +42,9 @@ function setup(difficulty, lobbyId) {
     if (route < 0 || route >= routeMaps.length) throw new Error("Invalid voyage route");
     var eim = em.newInstance("CommerciVoyage" + lobbyId);
     eim.setIntProperty("route", route);
+    eim.setProperty("routeName", routeNames[route]);
+    eim.setIntProperty("sailingInterval", 7000);
+    eim.setIntProperty("result", 0);
     eim.setIntProperty("wave", 0);
     eim.setIntProperty("actualElapsed", 0);
     eim.setIntProperty("monstersDefeated", 0);
@@ -229,6 +232,7 @@ function abandonVoyage(player) {
 function completeVoyage(eim, clearedAllWaves) {
     if (eim.getIntProperty("finished") != 0) return;
     eim.setIntProperty("finished", 1);
+    eim.setIntProperty("result", 1);
     eim.setIntProperty("hordeActive", 0);
     eim.stopEventTimer();
     var players = eim.getPlayers();
@@ -253,6 +257,7 @@ function completeVoyage(eim, clearedAllWaves) {
 function failVoyage(eim) {
     if (eim.getIntProperty("finished") != 0) return;
     eim.setIntProperty("finished", 1);
+    eim.setIntProperty("result", -1);
     eim.setIntProperty("hordeActive", 0);
     eim.stopEventTimer();
     var players = eim.getPlayers();
