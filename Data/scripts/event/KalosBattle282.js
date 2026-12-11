@@ -9,6 +9,7 @@ function setup(difficulty, lobby) {
     eim.setProperty("lane", "" + lane);
     eim.setProperty("boss", "" + bosses[difficulty]);
     eim.setProperty("phase", "intro1");
+    eim.setProperty("bodyStage", "0");
     eim.setProperty("expectedMap", "" + lane);
     eim.setProperty("transitionDelay", "5000");
     eim.setProperty("reviveConsumesLife", "1");
@@ -125,5 +126,17 @@ function scheduledTimeout(eim) {
     for (var i = 0; i < players.size(); i++) playerExit(eim, players.get(i));
     disposeIfEmpty(eim);
 }
-function playerDead(eim, player) {}
+function playerDead(eim, player) { eim.setProperty("frenzyFailed", "1"); }
 function dispose(eim) {}
+
+function advanceBody(eim, stage) {
+    if (eim.getProperty("phase") != "p2" || stage < 1 || stage > 3) return;
+    var previous = parseInt(eim.getProperty("bodyStage"));
+    if (stage != previous + 1) return;
+    var map = eim.getMapInstance(parseInt(eim.getProperty("lane")) + 60);
+    var boss = parseInt(eim.getProperty("boss"));
+    var old = map.getMonsterById(boss + 3 + previous);
+    if (old) map.killMonster(old);
+    eim.setProperty("bodyStage", "" + stage);
+    spawn(eim, map, boss + 3 + stage, 399);
+}
