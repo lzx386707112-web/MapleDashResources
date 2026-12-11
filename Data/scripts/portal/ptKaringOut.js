@@ -1,5 +1,4 @@
 function enter(pi) {
-    pi.playPortalSound();
-    pi.warp(910000000, 0);
-    return true;
+    pi.playerMessage(5, "正在進行戰鬥，如欲離開，請點擊傳送點。");
+    return false;
 }

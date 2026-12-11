@@ -1,3 +1,4 @@
-function start(ms) {
-    ms.scheduleMapWarp(410007240, 410007260, 500);
+var map = ms.getMapId();
+if (map == 410007240) {
+    ms.playBossIntro("Effect/Direction20.img/bossKaring/2phase_spine", "SoundEff/karing/2phase", 8200, 700, map + 20);
 }
