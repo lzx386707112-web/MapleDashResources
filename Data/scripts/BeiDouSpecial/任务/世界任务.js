@@ -50,7 +50,7 @@ function action(mode, type, selection) {
             const colorCode = isCompleted ? "#r" : "#b";
             const num = isCompleted ? "1" : "0";
             const placeholder = questNum < 10 ? "0" : "";
-            text += `${colorCode}世界任务${placeholder}${questNum} [${num} / 1]#k    `;
+            text += `#L${100 + questNum}#${colorCode}世界任务${placeholder}${questNum} [${num} / 1]#k#l    `;
 
             count++;
             // 每行显示3个任务
@@ -82,6 +82,15 @@ function action(mode, type, selection) {
         cm.sendSimple(text);
     } else {
         if (status === 1) {
+            if (selection >= 101 && selection <= 125) {
+                showWorldQuestDetails(selection - 100);
+                cm.dispose();
+                return;
+            }
+            if (selection < 0 || selection >= targetCounts.length) {
+                cm.dispose();
+                return;
+            }
             const targetCount = targetCounts[selection];
             var realExp = 获取奖励经验(selection + 1);
             let 任务id = 基础任务ID + targetCount;
@@ -200,4 +209,26 @@ function 获取奖励经验(Rate) {
 
 function getNeedExp() {
     return ExpTable.getExpNeededForLevel(cm.getPlayer().getLevel());
+}
+function showWorldQuestDetails(questNum) {
+    var definition = cm.runScript("common/worldQuestData", "getDefinition");
+    var requirements = definition.requirements[questNum - 1];
+    var itemId = definition.startItemId + questNum - 1;
+    var text = `#e#b世界任务${questNum}#n#k\r\n\r\n`;
+    for (var i = 0; i < requirements.length; i++) {
+        var id = requirements[i][0];
+        var count = requirements[i][1];
+        text += `#v${id}##t${id}#：${cm.itemQuantity(id)} / ${count}\r\n`;
+    }
+    text += `\r\n任务卷轴：#v${itemId}##t${itemId}#（持有 ${cm.itemQuantity(itemId)} 个）\r\n`;
+    var completed = cm.isQuestCompleted(definition.questBase + questNum - 1);
+    text += `\r\n完成奖励：${completed ? definition.repeatMeso : definition.firstMeso} 万金币\r\n`;
+    if (!completed) {
+        text += `经验：${Math.min(getNeedExp(), definition.exp)}\r\n`;
+        for (var j = 0; j < definition.rewards.length; j++) {
+            text += `#v${definition.rewards[j][0]}##t${definition.rewards[j][0]}# × ${definition.rewards[j][1]}\r\n`;
+        }
+    }
+    text += "收集齐材料后，请在背包中双击对应任务卷轴提交。\r\n提交会消耗材料和一张卷轴。";
+    cm.sendOk(text);
 }

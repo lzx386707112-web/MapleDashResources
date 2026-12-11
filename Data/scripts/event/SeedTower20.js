@@ -111,8 +111,8 @@ function floor1Check(eim) {
 function markClear(eim) {
     if (num(eim,"completed")) return;
     set(eim,"completed",1);
-    // 本层记一次"已通过"，总时间耗尽退出时按这个数 ×2 补发积分。
     inc(eim,"cleared",1);
+    grantFloorPoints(eim, floor(eim));
     eim.showClearEffect(false);
     say(eim,"第 " + floor(eim) + " 层完成，请从出口继续。");
 }
@@ -484,24 +484,18 @@ function finish(eim) {
     if(num(eim,"ending")) return;
     set(eim,"ending",1);set(eim,"completed",1);
     set(eim,"cleared",20); set(eim,"award","clear");
+    grantFloorPoints(eim, 20);
     eim.stopEventTimer();eim.setEventCleared();eim.showClearEffect(false);
     say(eim,"起源之塔前 20 层通关！");
     eim.schedule("end",3000);
 }
 function fail(eim,reason) { if(num(eim,"ending")) return; say(eim,reason);end(eim); }
-// 总时间耗尽专用出口：先打 timeout 标记，end() 才能按已通过层数发积分。
-// 其它 fail 分支（角色死亡 / 漏怪 / 弹药耗尽 / 护送失败）都不打标记 => 0 分。
 function timeout(eim,reason) { if(!num(eim,"ending")) set(eim,"award","timeout"); fail(eim,reason); }
-// 起源积分结算：
-//   通关 20 层        -> 40 分（2 分 × 20 层）
-//   总时间耗尽退出    -> 已通过层数 × 2 分
-//   主动退出/死亡/掉线 -> 0 分（award 标记为空）
-// 必须在 unregisterPlayer / changeMap 之前发分，那时玩家还在实例里。
-function awardSeedPoints(eim) {
-    var kind = _text(eim,"award");
-    if (kind == "") return;
-    var points = kind == "clear" ? 40 : 2 * num(eim,"cleared");
-    if (points <= 0) return;
+function grantFloorPoints(eim, f) {
+    if (f < 1 || f > 20) return;
+    var key = "awarded." + f;
+    if (num(eim, key)) return;
+    set(eim, key, 1);
     var players = eim.getPlayers();
     for (var i = 0; i < players.size(); i++) {
         var chr = players.get(i);
@@ -509,16 +503,15 @@ function awardSeedPoints(eim) {
         var api = chr.getAbstractPlayerInteraction();
         var current = parseInt(api.getCharacterExtendValue(起源积分键)) || 0;
         var total = parseInt(api.getCharacterExtendValue(起源累计键)) || 0;
-        api.saveOrUpdateCharacterExtendValue(起源积分键, String(current + points));
-        api.saveOrUpdateCharacterExtendValue(起源累计键, String(total + points));
-        chr.dropMessage(5, "起源之塔结算：获得起源积分 +" + points + "，当前 " + (current + points) + " 分。");
+        api.saveOrUpdateCharacterExtendValue(起源积分键, String(current + 2));
+        api.saveOrUpdateCharacterExtendValue(起源累计键, String(total + 2));
+        chr.dropMessage(5, "通过第 " + f + " 层：获得起源积分 +2，当前 " + (current + 2) + " 分。");
     }
 }
 function _text(eim, key) { var v = eim.getProperty(key); return (v === null || v === undefined) ? "" : "" + v; }
 function end(eim) {
     if(num(eim,"disposed")) return;
     set(eim,"disposed",1);set(eim,"ending",1);eim.stopEventTimer();
-    awardSeedPoints(eim);
     var players=eim.getPlayers();
     for(var i=0;i<players.size();i++) {
         var chr=players.get(i);cleanItems(chr);eim.unregisterPlayer(chr);chr.changeMap(exitMap,0);
