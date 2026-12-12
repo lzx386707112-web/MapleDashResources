@@ -1,4 +1,6 @@
-var map = ms.getMapId();
-if (map == 410007160) {
-    ms.playBossIntro("Effect/Direction20.img/bossKaring/1phase_dool_spine", "SoundEff/karing/dool", 8200, 700, map + 20);
+function start(ms) {
+    var map = ms.getMapId();
+    if (map == 410007160) {
+        ms.playBossIntro("Effect/Direction20.img/bossKaring/1phase_dool_spine", "SoundEff/karing/dool", 8200, 700, map + 20);
+    }
 }
