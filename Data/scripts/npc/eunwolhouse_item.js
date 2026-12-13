@@ -4,6 +4,11 @@ function valid() {
 }
 function start() {
     reading = false;
+    if (cm.getMapId() == 410000001 && cm.getNpc() == 3002013 && cm.getQuestStatus(38163) == 1) {
+        cm.sendOk(cm.getQuestText(38163, 0));
+        cm.dispose();
+        return;
+    }
     if (!valid()) { cm.dispose(); return; }
     reading = true;
     cm.sendNext(cm.getQuestText(38168, 2));
