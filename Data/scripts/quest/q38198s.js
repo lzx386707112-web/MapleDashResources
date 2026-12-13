@@ -15,7 +15,10 @@ function action(mode, type, selection) {
     confirmed = false;
     var id = qm.getQuest();
     var settled = completing ? qm.completeDataQuest(id) : qm.startDataQuest(id);
-    if (settled) qm.sendOk(qm.getQuestText(id, completing ? 2 : 1));
+    if (settled) {
+        qm.sendOk(qm.getQuestText(id, completing ? 2 : 1));
+        if (!completing) qm.warp(410000000, 0);
+    }
     qm.dispose();
 }
 function end(mode, type, selection) { start(mode, type, selection); }

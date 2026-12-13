@@ -27,7 +27,7 @@
 function start(ms) {
     var quests = [36746, 38181];
     for (var i = 0; i < quests.length; i++) {
-        if (ms.getMapId() == 104020000 && ms.getQuestStatus(quests[i]) == 1 && ms.getQuestProgress(quests[i], "dimensionGatePending") == "1") {
+        if ((ms.getMapId() == 104020000 || quests[i] == 38181 && ms.getMapId() == 100000000) && ms.getQuestStatus(quests[i]) == 1 && ms.getQuestProgress(quests[i], "dimensionGatePending") == "1") {
             ms.setQuestProgress(quests[i], "dimensionGatePending", "");
             ms.setQuestProgress(quests[i], "portal", "clear");
         }

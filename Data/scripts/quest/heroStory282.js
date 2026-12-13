@@ -50,7 +50,7 @@ function action(mode, type, selection) {
         if (story.sceneKey) {
             var required = qm.getQuestRequiredProgress(quest, story.sceneKey);
             if (!required) { qm.dispose(); return; }
-            qm.setQuestProgress(quest, story.sceneKey, required);
+            qm.setQuestProgress(qm.getQuestProgressRecord(quest), story.sceneKey, required);
         }
         if (qm.completeDataQuest(quest)) {
             qm.sendOk(text(2));
