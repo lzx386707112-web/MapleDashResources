@@ -31,6 +31,11 @@ function action(mode, type, selection) {
     page++;
     if (page < pages.length) { qm.sendNext(pages[page]); return; }
     waiting = false;
+    var story = qm.getQuestStory();
+    if (story && story.deliveryItem) {
+        if (qm.itemQuantity(story.deliveryItem) < 1) { qm.sendOk("年糕不足，请回村长处补领。"); qm.dispose(); return; }
+        qm.gainItem(story.deliveryItem, -1);
+    }
     var progress = qm.getQuestProgress(quest, "NpcSpeech");
     qm.setQuestProgress(quest, "NpcSpeech", progress ? progress + "/" + token : token);
     qm.dispose();
