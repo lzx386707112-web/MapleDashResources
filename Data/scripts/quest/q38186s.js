@@ -1,5 +1,6 @@
 var phase = 0;
 function start(mode, type, selection) {
+    if (phase != 0) { action(mode, type, selection); return; }
     var state = qm.getQuestStatus(38186);
     if (state == 2) { qm.dispose(); return; }
     if (state == 1) { showReport(); return; }
