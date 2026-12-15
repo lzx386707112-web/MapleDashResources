@@ -46,6 +46,7 @@ function action(mode, type, selection) {
         text += "#L1##金币兑换：金币兑换各种道具#l\t\r\n\r\n";
         text += "#L2#物品兑换：道具兑换道具#l\t\r\n\r\n";
         text += "#L3#物品兑换：矿石合成#l\t\r\n\r\n";
+        text += "#L4#积分兑换：副本积分与累计奖励#l\t\r\n\r\n";
         cm.sendSimple(text);
     } else if (status === 1) {
         doSelect(selection);
