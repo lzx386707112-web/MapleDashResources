@@ -683,7 +683,7 @@ function levelFuben(selection) {
 }
 
 function 副本产出说明() {
-    let tip = "#r所有副本每天前5次均可获得1点副本积分#k\r\n\r\n";
+    let tip = "#r组队任务每次完成均可获得1点副本积分，不限次数#k\r\n\r\n";
     tip += "#b月妙#k\r\n" +
         "1.最高经验10万\r\n" +
         "2.金币50万\r\n" +

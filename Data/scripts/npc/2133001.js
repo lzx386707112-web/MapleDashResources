@@ -166,9 +166,7 @@ function 发放奖励() {
     //记录当天副本完成次数
     cm.recordEntryPQ(副本类型);
     //记录一次副本完成积分
-    if (completedCount < 5) {
-        cm.addPqPoints();
-    }
+    cm.addPqPoints();
     //发送副本完成广播
     cm.getPlayer().sendAllWordPQNotice("毒物副本");
     cm.warp(930000800, 0);

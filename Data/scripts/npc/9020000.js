@@ -71,7 +71,7 @@ function action(mode, type, selection) {
             } else {
                 if (selection == 0) {
                     if (cm.getParty() == null) {
-                        cm.sendOk("只有当你加入一个队伍时，你才能参加组队任务。");
+                        cm.sendOk("请先创建或加入队伍，1人组队也可以参加。");
                         cm.dispose();
                     } else if (!cm.isLeader()) {
                         cm.sendOk("必须由你的队长与我交谈才能开始这个组队任务。");

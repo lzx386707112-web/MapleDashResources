@@ -47,7 +47,7 @@ function action(mode, type, selection) {
                 }
                 let tip = "吼！我是#p1012114#，时刻准备守护这片地方。你来这儿干什么？\r\n";
                 tip += "\r\n";
-                tip += `#b注意每天只有前#r${maxCount}#b次才有奖励\r\n`;
+                tip += `#b注意每天只有前#r${maxCount}#b次有额外奖励，每次完成均得1点副本积分\r\n`;
                 tip += `#r您当前已完成${completedCount}次，还有${remainingCount}次\r`;
                 tip += "\r\n\r\n";
                 tip += "#b#L0# 请告诉我这片地方是怎么回事。#l\r\n#L1# 我带来了 #t4001101#。#l\r\n#L2# 我想离开这片地方。#l";
@@ -79,9 +79,9 @@ function action(mode, type, selection) {
                 cm.sendNextPrev("在这片区域收集遍布各处的迎月花种子，然后把种子种在月牙附近的土壤里，就能看到迎月花盛开。迎月花有六种，每种都需要不同的土壤。土壤必须适合花的种子，这一点至关重要。");
             } else if (chosen == 1) {
                 let completedCount = cm.getPQEnteredCount(副本类型);
+                cm.gainItem(4001101, -5);
+                cm.addPqPoints();
                 if (completedCount < maxCount) {
-                    cm.addPqPoints();
-                    cm.gainItem(4001101, -5);
                     cm.getPlayer().getCashShop().gainCash(1, reward);
                     cm.getPlayer().dropMessage(5, `恭喜获得${reward}点卷,今天已完成${completedCount + 1}次`);
                     //获取经验

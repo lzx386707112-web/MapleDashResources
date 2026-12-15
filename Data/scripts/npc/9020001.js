@@ -67,8 +67,7 @@ function clearStage(stage, eim, curMap) {
 }
 
 function rectangleStages(eim, property, areaCombos, areaRects) {
-    const GameConfig = Java.type('org.gms.config.GameConfig');
-    if(GameConfig.getServerBoolean("use_enable_solo_expeditions") && eim.getPlayerCount() == 1){
+    if(eim.getPlayerCount() == 1){
         return true;
     }
     var c = eim.getProperty(property);
@@ -141,7 +140,7 @@ function action(mode, type, selection) {
                 if (cm.isEventLeader()) {
                     var numpasses = eim.getPlayerCount() - 1;     // minus leader
 
-                    if (cm.hasItem(4001008, numpasses)) {
+                    if (numpasses == 0 || cm.hasItem(4001008, numpasses)) {
                         cm.sendNext("你收集了" + numpasses + "张通行证！恭喜你通过了这个关卡！我会制作一个传送你到下一个关卡的传送门。到那里有时间限制，所以请赶快。祝你们好运！");
                         clearStage(stage, eim, curMap);
                         eim.gridClear();
