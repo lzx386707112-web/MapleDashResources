@@ -72,6 +72,9 @@ function end(mode, type, selection) {
     } else if (status == 3) {
         //qm.showVideo("Polearm");
         qm.completeQuest();
+        if (qm.getQuestStatus(21202) == 2 && qm.getQuestStatus(36962) == 1) {
+            qm.setQuestProgress(36962, "clear", "cl");
+        }
         qm.removeAll(4032311);
         qm.dispose();
     }

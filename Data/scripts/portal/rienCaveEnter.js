@@ -1,5 +1,5 @@
 function enter(pi) {
-    if (pi.isQuestStarted(21201) || pi.isQuestStarted(21302)) { //aran first job
+    if (pi.isQuestStarted(36962) || pi.isQuestStarted(21201) || pi.isQuestStarted(21302)) {
         pi.playPortalSound();
         pi.warp(140030000, 1);
         return true;

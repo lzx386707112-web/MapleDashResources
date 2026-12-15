@@ -1,5 +1,5 @@
 function enter(pi) {
-    if (pi.isQuestStarted(21201)) { // 二转
+    if (pi.isQuestStarted(36962) || pi.isQuestStarted(21201)) {
         for (var i = 108000700; i < 108000709; i++) {
             if (pi.getPlayerCount(i) > 0 && pi.getPlayerCount(i + 10) > 0) {
                 continue;
