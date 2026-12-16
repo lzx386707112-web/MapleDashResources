@@ -1,4 +1,14 @@
+var enteringMemory = false;
 function enter(pi) {
+    if (pi.isQuestStarted(36964)) {
+        if (pi.haveItem(4037303)) {
+            pi.message("已经取得红珠玉，回里恩找摩诃吧。");
+            return false;
+        }
+        enteringMemory = true;
+        pi.sendYesNo("要通过心愿之镜进入冰封雪域的回忆吗？消灭所有狼人和白狼人后，就能获得红珠玉并返回里恩。");
+        return true;
+    }
     if (pi.isQuestStarted(36962) || pi.isQuestStarted(21201)) {
         for (var i = 108000700; i < 108000709; i++) {
             if (pi.getPlayerCount(i) > 0 && pi.getPlayerCount(i + 10) > 0) {
@@ -40,4 +50,16 @@ function spawnMob(x, y, id, map) {
     const Point = Java.type('java.awt.Point');
     var mob = LifeFactory.getMonster(id);
     map.spawnMonsterOnGroundBelow(mob, new Point(x, y));
+}
+
+function action(mode, type, selection) {
+    if (enteringMemory && mode == 1 && pi.getMapId() == 140030000 && pi.isQuestStarted(36964) && !pi.haveItem(4037303)) {
+        if (pi.canHold(4037303)) {
+            pi.getMap(993218210).resetFully();
+            pi.playPortalSound();
+            pi.warp(993218210, "sp");
+        } else pi.message("请先在其他栏空出一个位置。");
+    }
+    enteringMemory = false;
+    pi.dispose();
 }
