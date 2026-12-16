@@ -1,6 +1,11 @@
 // User-confirmed missing 282 rule: a real kill during quest 1463, any difficulty.
 // IDs: TMS282.5 world/boss/Magnus.java EASY/NORMAL/HARD spawn definitions.
 function onMobKilled(mobId) {
+    if (mobId == 8645453) {
+        if (qm.getMapId() != 993218240 || !qm.isQuestStarted(36966) || qm.mapMobCount() != 0) return 0;
+        qm.warp(140000000, 0);
+        return 36966;
+    }
     if (mobId == 8645442 || mobId == 8645443) {
         if (qm.getMapId() != 993218210 || !qm.isQuestStarted(36964) || qm.mapMobCount() != 0) return 0;
         if (!qm.haveItem(4037303)) qm.gainItem(4037303, 1);
