@@ -12,9 +12,9 @@ function action(mode, type, selection) {
     phase = 0;
     if (finishing) {
         if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
-    } else if (qm.getQuestStatus(questId) == 0 && qm.startDataQuest(questId)) {
+    } else if (qm.getQuestStatus(questId) == 1 || (qm.getQuestStatus(questId) == 0 && qm.startDataQuest(questId))) {
         if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
-        qm.sendOk(qm.getQuestText(questId, 1));
+        else qm.sendOk(qm.getQuestText(questId, 1));
     }
     qm.dispose();
 }
