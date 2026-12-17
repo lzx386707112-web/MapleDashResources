@@ -6,6 +6,11 @@ function open(completion, mode, type, selection) {
     if (waiting) { action(mode, type, selection); return; }
     var state = qm.getQuestStatus(Q);
     if (state == 2 || (completion && state != 1)) { qm.dispose(); return; }
+    if (completion && !qm.haveItem(4037238, 1)) {
+        qm.sendOk(qm.getQuestText(Q, 1));
+        qm.dispose();
+        return;
+    }
     completing = completion;
     originMap = qm.getMapId();
     waiting = true;
