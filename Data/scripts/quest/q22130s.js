@@ -13,10 +13,10 @@ function action(mode, type, selection) {
     if (phase != 1 || mode != 1) { phase = 0; qm.dispose(); return; }
     phase = 0;
     if (finishing) {
-        if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
+        if (qm.completeDataQuest(questId)) qm.showIntroInCurrentField("Effect/Direction4.img/promotion/Scene1");
     } else if (qm.getQuestStatus(questId) == 0 && qm.startDataQuest(questId)) {
         
-        if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
+        if (qm.completeDataQuest(questId)) qm.showIntroInCurrentField("Effect/Direction4.img/promotion/Scene1");
     }
     qm.dispose();
 }

@@ -5,7 +5,7 @@ function setup(level, lobby) {
     eim.setProperty("lynnBattle66931", "1");
     eim.setIntProperty("kills", 0);
     eim.setIntProperty("lotusha", 0);
-    eim.getMapInstance(875010410);
+    eim.getMapInstance(875010420);
     return eim;
 }
 
@@ -19,7 +19,7 @@ function playerEntry(eim, player) {
         leave(eim, player);
         return;
     }
-    var map = eim.getMapInstance(875010410);
+    var map = eim.getMapInstance(875010420);
     player.changeMap(map, map.getPortal(0));
     var LifeFactory = Java.type("org.gms.server.life.LifeFactory");
     map.spawnMonsterOnGroundBelow(LifeFactory.getMonster(9601996), 1199, -219);
@@ -38,13 +38,13 @@ function monsterKilled(mob, eim, hasKiller) {
 
 function leave(eim, player) {
     eim.unregisterPlayer(player);
-    player.changeMap(875010410, 0);
+    player.changeMap(875010420, 0);
     player.saveCharToDB();
     if (eim.getPlayerCount() == 0) eim.dispose();
 }
 
 function changedMap(eim, player, mapId) {
-    if (mapId == 875010410) return;
+    if (mapId == 875010420) return;
     eim.unregisterPlayer(player);
     if (eim.getPlayerCount() == 0) eim.dispose();
 }
