@@ -13,6 +13,7 @@ function action(mode, type, selection) {
     var accepted = pending && mode == 1;
     pending = false;
     if (!accepted) { qm.dispose(); return; }
+    if (finishing && qm.itemQuantity(4000013) < 10) { qm.sendOk("請收集青蛇掉落的青蛇皮 10 個後再來。#i4000013# #t4000013# #c4000013# / 10"); qm.dispose(); return; }
     var state = qm.getQuestStatus(questId);
     if (!finishing && state == 0 && qm.startDataQuest(questId)) state = 1;
     if (finishing && state == 1 && qm.completeDataQuest(questId)) state = 2;

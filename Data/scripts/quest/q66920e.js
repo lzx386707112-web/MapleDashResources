@@ -31,6 +31,7 @@ function action(mode, type, selection) {
         if (qm.getQuestStatus(Q) == 1 && qm.completeDataQuest(Q)) qm.sendOk(qm.getQuestText(Q, 2));
     } else if (qm.getQuestStatus(Q) == 0 && qm.startDataQuest(Q)) {
         qm.sendOk(qm.getQuestText(Q, 1));
+        qm.warp(101020000, 0);
     }
     qm.dispose();
 }

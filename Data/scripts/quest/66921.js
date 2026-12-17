@@ -28,7 +28,10 @@ function action(mode, type, selection) {
     waiting = false;
     if (qm.getMapId() != originMap) { qm.dispose(); return; }
     if (completing) {
-        if (qm.getQuestStatus(Q) == 1 && qm.completeDataQuest(Q)) qm.sendOk(qm.getQuestText(Q, 2));
+        if (qm.getQuestStatus(Q) == 1 && qm.completeDataQuest(Q)) {
+            qm.sendOk(qm.getQuestText(Q, 2));
+            qm.warp(875010230, 0);
+        }
     } else if (qm.getQuestStatus(Q) == 0 && qm.startDataQuest(Q)) {
         qm.sendOk(qm.getQuestText(Q, 1));
     }
