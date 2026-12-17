@@ -1,5 +1,5 @@
 function enter(pi) {
-    if (pi.isQuestCompleted(22015)) {
+    if (pi.getMapId() == 900020110 && pi.isQuestStarted(22005) && pi.haveItem(4032449)) {
         pi.playPortalSound();
         pi.warp(100030300, 2);
     } else {

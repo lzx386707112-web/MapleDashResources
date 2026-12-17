@@ -61,24 +61,19 @@ function action(mode, type, selection) {
             }
         } else if (status == 1) {
             if (mode >= 1 && cm.getJobId() % 100 % 10 != 2) {
-                if (cm.canHold(2280003, 1)) {
-                    cm.changeJobById(cm.getJobId() + 1);
-                    if (cm.getJobId() == 212) {
-                        cm.teachSkill(2121001, 0, 10, -1);
-                        cm.teachSkill(2121002, 0, 10, -1);
-                        cm.teachSkill(2121006, 0, 10, -1);
-                    } else if (cm.getJobId() == 222) {
-                        cm.teachSkill(2221001, 0, 10, -1);
-                        cm.teachSkill(2221002, 0, 10, -1);
-                        cm.teachSkill(2221006, 0, 10, -1);
-                    } else if (cm.getJobId() == 232) {
-                        cm.teachSkill(2321001, 0, 10, -1);
-                        cm.teachSkill(2321002, 0, 10, -1);
-                        cm.teachSkill(2321005, 0, 10, -1);
-                    }
-                    cm.gainItem(2280003, 1);
-                } else {
-                    cm.sendOk("请在物品的#b消耗#k栏中留出空位，以接收技能书。");
+                cm.changeJobById(cm.getJobId() + 1);
+                if (cm.getJobId() == 212) {
+                    cm.teachSkill(2121001, 0, 10, -1);
+                    cm.teachSkill(2121002, 0, 10, -1);
+                    cm.teachSkill(2121006, 0, 10, -1);
+                } else if (cm.getJobId() == 222) {
+                    cm.teachSkill(2221001, 0, 10, -1);
+                    cm.teachSkill(2221002, 0, 10, -1);
+                    cm.teachSkill(2221006, 0, 10, -1);
+                } else if (cm.getJobId() == 232) {
+                    cm.teachSkill(2321001, 0, 10, -1);
+                    cm.teachSkill(2321002, 0, 10, -1);
+                    cm.teachSkill(2321005, 0, 10, -1);
                 }
             } else if (mode >= 1 && cm.getJobId() % 100 % 10 == 2) {
                 if (cm.getJobId() == 212) {
