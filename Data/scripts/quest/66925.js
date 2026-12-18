@@ -33,6 +33,7 @@ function action(mode, type, selection) {
         }
     } else if (qm.getQuestStatus(Q) == 0 && qm.startDataQuest(Q)) {
         qm.sendOk(qm.getQuestText(Q, 1));
+        if (originMap != 875010400) qm.warp(875010400, 0);
     }
     qm.dispose();
 }
