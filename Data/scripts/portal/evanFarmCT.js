@@ -1,5 +1,8 @@
 function enter(pi) {
-    if (pi.isQuestStarted(22010) || pi.getPlayer().getJob().getId() != 2001) {
+    if (pi.isQuestStarted(22005)) {
+        pi.playPortalSound();
+        pi.warp(900020100, 0);
+    } else if (pi.isQuestStarted(22010) || pi.getPlayer().getJob().getId() != 2001) {
         pi.playPortalSound();
         pi.warp(100030310, 0);
     } else {
