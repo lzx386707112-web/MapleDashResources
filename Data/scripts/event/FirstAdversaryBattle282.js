@@ -10,6 +10,11 @@ var CycleDelay = 137000;
 var CycleWarningDelay = 4000;
 var CycleDamageBase = 30;
 var CycleDamageDelta = [6, 3, 0, -3, -6];
+var CycleWillPenalty = [0, 0, 0, 100, 100];
+var CycleOrderDelta = [20, 10, 0, -10, -20];
+var HitOrderLoss = 20;
+var GuardOrderGain = 100;
+var GuardElementOrderGain = 200;
 var RewardDelay = 12000;
 var FailureDelay = 5000;
 var Timeout = 1800000;
@@ -30,9 +35,12 @@ function setup(difficulty, lobby) {
     eim.setProperty("cycle", "0");
     eim.setProperty("warning", "0");
     eim.setProperty("element", "0");
-    eim.setProperty("cycleTier", "0");
+    eim.setProperty("cycleTier", "2");
     eim.setProperty("cycleDamagePct", "0");
     eim.setProperty("partySize", "1");
+    eim.setProperty("partyWill", "" + MaxWill);
+    eim.setProperty("cycleBuff", "0");
+    eim.setProperty("practice", "0");
     for (var offset = 0; offset <= 600; offset += 100) eim.getInstanceMap(lane + offset).resetFully();
     eim.startEventTimer(Timeout);
     return eim;
@@ -52,6 +60,7 @@ function moveAll(eim, target, phase) {
 function playerEntry(eim, player) {
     var key = "will" + player.getId();
     if (eim.getProperty(key) == null) eim.setProperty(key, "" + MaxWill);
+    eim.setProperty("partyWill", "" + MaxWill);
     eim.setProperty("dead" + player.getId(), "0");
     movePlayer(eim, player, parseInt(eim.getProperty("lane")));
 }
@@ -116,10 +125,11 @@ function inBattle(eim, stage) {
 
 function startGauge(eim, stage) {
     eim.setProperty("stage", "" + stage);
+    eim.setProperty("cycleBuff", "0");
     eim.setProperty("order", "" + OrderStart);
     eim.setProperty("warning", "0");
     eim.setProperty("cycle", "0");
-    eim.setProperty("cycleTier", "0");
+    eim.setProperty("cycleTier", "2");
     eim.setProperty("cycleDamagePct", "0");
     eim.setProperty("element", "" + (stage % 3));
     eim.schedule("drain" + stage, 500);
@@ -172,10 +182,23 @@ function monsterKilled(mob, eim, hasKiller) {
     } else if (phase == "p3" && id == boss + 10) {
         eim.setProperty("phase", "transition3");
         eim.getMapInstance(lane + 500).killAllMonsters();
-        eim.setBossCleared();
-        eim.restartEventTimer(300000);
-        eim.schedule("enterReward", RewardDelay);
+        if (isPractice(eim)) {
+            eim.schedule("leavePractice", RewardDelay);
+        } else {
+            eim.setBossCleared();
+            eim.restartEventTimer(300000);
+            eim.schedule("enterReward", RewardDelay);
+        }
     }
+}
+
+function isPractice(eim) {
+    return eim.getProperty("practice") == "1";
+}
+
+function leavePractice(eim) {
+    if (eim.getProperty("phase") != "transition3" || !isPractice(eim)) return;
+    exitAll(eim);
 }
 
 function enterIntro2(eim) {
@@ -196,11 +219,43 @@ function enterReward(eim) {
 function changeOrder(eim, delta) {
     var value = Math.max(0, Math.min(OrderMax, parseInt(eim.getProperty("order")) + delta));
     eim.setProperty("order", "" + value);
+    return value;
+}
+
+function damageOrder(eim) {
+    var phase = eim.getProperty("phase");
+    if (phase != "p1" && phase != "p2" && phase != "p3") return parseInt(eim.getProperty("order"));
+    return changeOrder(eim, -HitOrderLoss);
+}
+
+function guardSuccess(eim, matched) {
+    var phase = eim.getProperty("phase");
+    if (phase != "p1" && phase != "p2" && phase != "p3") return parseInt(eim.getProperty("order"));
+    var gain = matched ? GuardElementOrderGain : GuardOrderGain;
+    var order = changeOrder(eim, gain);
+    eim.setProperty("guard", "" + (parseInt(eim.getProperty("guard") || "0") + 1));
+    return order;
+}
+
+function elementSet(eim) {
+    var stage = parseInt(eim.getProperty("stage") || "0");
+    var cycle = parseInt(eim.getProperty("cycle") || "0");
+    var value = (stage + cycle + 1) % 3;
+    eim.setProperty("element", "" + value);
+    eim.setProperty("elementSet", "" + (parseInt(eim.getProperty("elementSet") || "0") + 1));
+    return value;
+}
+
+function setReactor(eim) {
+    eim.setProperty("reactor", "1");
+    return 1;
 }
 
 function drainStage(eim, stage) {
     if (!inBattle(eim, stage)) return;
-    changeOrder(eim, -OrderDrain);
+    var order = parseInt(eim.getProperty("order"));
+    var floor = order >= 800 ? 800 : order >= 600 ? 600 : order >= 400 ? 400 : order >= 200 ? 200 : 0;
+    changeOrder(eim, Math.max(floor - order, -OrderDrain));
     eim.schedule("drain" + stage, 1000);
 }
 
@@ -220,14 +275,21 @@ function warn3(eim) { warnStage(eim, 3); }
 function resolveStage(eim, stage) {
     if (!inBattle(eim, stage)) return;
     var order = parseInt(eim.getProperty("order"));
-    var tier = order >= 400 ? 0 : order >= 300 ? 1 : order >= 200 ? 2 : order >= 100 ? 3 : 4;
+    var tier = order >= 800 ? 0 : order >= 600 ? 1 : order >= 400 ? 2 : order >= 200 ? 3 : 4;
     var cycle = parseInt(eim.getProperty("cycle")) + 1;
     eim.setProperty("warning", "0");
     eim.setProperty("cycle", "" + cycle);
     eim.setProperty("cycleTier", "" + tier);
     eim.setProperty("cycleDamagePct", "" + (CycleDamageBase + CycleDamageDelta[tier]));
+    eim.setProperty("cycleBuff", "" + CycleOrderDelta[tier]);
     eim.setProperty("element", "" + ((stage + cycle) % 3));
-    eim.setProperty("order", "" + (order < OrderStart ? OrderStart : order));
+    eim.setProperty("order", "" + (order < 600 ? OrderStart : order));
+    var penalty = stage == 1 && tier == 4 ? 200 : CycleWillPenalty[tier];
+    if (penalty > 0) {
+        var players = eim.getPlayers();
+        for (var i = 0; i < players.size(); i++) loseWill(eim, players.get(i).getId(), penalty);
+        if (eim.getProperty("phase") == "failed") return;
+    }
     eim.schedule("warn" + stage, CycleDelay - CycleWarningDelay);
     eim.schedule("resolve" + stage, CycleDelay);
 }
@@ -241,6 +303,7 @@ function loseWill(eim, id, amount) {
     var current = parseInt(eim.getProperty(key) || "1000");
     var value = Math.max(0, current - amount);
     eim.setProperty(key, "" + value);
+    eim.setProperty("partyWill", "" + value);
     if (value <= 0 && eim.getProperty("phase") != "failed") fail(eim);
     return value;
 }

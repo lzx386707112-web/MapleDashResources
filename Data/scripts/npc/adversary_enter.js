@@ -21,8 +21,10 @@ function action(mode, type, selection) {
             }
         }
     }
+    var practice = cm.isBossPractice ? cm.isBossPractice() : false;
     var manager = cm.getEventManager("FirstAdversaryBattle282");
-    var started = manager && (party ? manager.startInstance(party, cm.getMap(), selection) : manager.startInstance(-1, cm.getPlayer(), cm.getPlayer(), selection));
+    var started = manager && (party ? manager.startInstance(party, cm.getMap(), selection, practice) : manager.startInstance(-1, cm.getPlayer(), cm.getPlayer(), selection, practice));
+    if (cm.clearBossPractice) cm.clearBossPractice();
     if (!started) { cm.sendOk("現在無法進入，請稍後再試。"); cm.dispose(); return; }
     cm.dispose();
 }
