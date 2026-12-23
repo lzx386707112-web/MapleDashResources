@@ -25,3 +25,7 @@ Data/Mob/BossPattern/BossSuu.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/8881102.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/8881152.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/8881202.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/8881710.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/8881740.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/8881770.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/8881800.img filter=lfs diff=lfs merge=lfs -text
