@@ -30,3 +30,15 @@ Data/Mob/8881740.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/8881770.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/8881800.img filter=lfs diff=lfs merge=lfs -text
 Data/Mob/BossPattern/_Canvas/BossLimbo.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/BossPattern/_Canvas/BossBaldrix.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881621.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881605.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881601.img filter=lfs diff=lfs merge=lfs -text
+Data/Map/Obj/_Canvas/BossBaldrix.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881603.img filter=lfs diff=lfs merge=lfs -text
+Data/Map/Back/_Canvas/BossBaldrix.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/BossPattern/BossBaldrix.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881608.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881606.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881607.img filter=lfs diff=lfs merge=lfs -text
+Data/Mob/_Canvas/8881609.img filter=lfs diff=lfs merge=lfs -text
