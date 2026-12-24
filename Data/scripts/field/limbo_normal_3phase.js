@@ -16,11 +16,17 @@ if (event != null && event.getVariable("boss3") == null) {
         boss.setFieldActionType(1);
         boss.setFieldActionValue(1232762);
         spiritMob.setHpSync(boss);
-        map.spawnMob(boss, 0, -19);
+        map.spawnMob(boss, -250, -19);
+
+        let whiteBoss = map.makeMob(8881325);
+        whiteBoss.changeHp(spiritMob.getHp());
+        whiteBoss.setSpiritEntityId(spiritMob.getEntityId());
+        map.spawnMob(whiteBoss, 250, -19);
 
         map.spawnMob(8881321, 0, -19);
         map.spawnMob(8881322, 0, -19);
         map.spawnMob(8881345, 0, -19);
 
+        map.spawnMob(8881346, 0, -19);
         map.startEvent();
 }
