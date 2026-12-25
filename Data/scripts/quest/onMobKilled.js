@@ -1,6 +1,15 @@
 // User-confirmed missing 282 rule: a real kill during quest 1463, any difficulty.
 // IDs: TMS282.5 world/boss/Magnus.java EASY/NORMAL/HARD spawn definitions.
 function onMobKilled(mobId) {
+    if (mobId == 9300457 || mobId == 9300458) {
+        if (qm.getMapId() != 926030010 || !qm.isQuestStarted(23271) || qm.isQuestExpired(23271) || !qm.haveItem(4032974) || qm.haveItem(4032975)) return 0;
+        var mages = qm.getQuestProgressInt(23271, "9300457") + (mobId == 9300457 ? 1 : 0);
+        var leaders = qm.getQuestProgressInt(23271, "9300458") + (mobId == 9300458 ? 1 : 0);
+        if (mages < 2 || leaders < 1) return 0;
+        if (qm.canHold(4032975, 1)) qm.gainItem(4032975, 1);
+        if (!qm.haveItem(4032975)) qm.playerMessage(5, "请在其他栏空出一格，再使用出口领取炼金术禁书。");
+        return 23271;
+    }
     if (mobId == 8645453) {
         if (qm.getMapId() != 993218240 || !qm.isQuestStarted(36966) || qm.mapMobCount() != 0) return 0;
         qm.warp(140000000, 0);

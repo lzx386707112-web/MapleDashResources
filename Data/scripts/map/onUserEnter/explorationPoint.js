@@ -25,6 +25,7 @@
  *
 */
 function start(ms) {
+    if (ms.getMapId() == 261000000) ms.setPortalScript("in02", "enter_alcadno");
     var quests = [36746, 38181];
     for (var i = 0; i < quests.length; i++) {
         if ((ms.getMapId() == 104020000 || quests[i] == 38181 && ms.getMapId() == 100000000) && ms.getQuestStatus(quests[i]) == 1 && ms.getQuestProgress(quests[i], "dimensionGatePending") == "1") {
