@@ -1,5 +1,6 @@
 function start(mode, type, selection) {
     if (mode == 1) {
+        if (qm.claimDestinyCoupons) qm.claimDestinyCoupons();
         var current = 35879;
         while (current < 35883 && qm.getQuestStatus(current) == 2) current++;
         var points = qm.getQuestProgressInt(35878, "point", 0);

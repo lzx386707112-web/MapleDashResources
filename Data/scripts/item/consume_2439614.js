@@ -5,10 +5,8 @@ function start() {
     if (!cm.isItemScript() || cm.getItemId() != 2439614 || !cm.haveItem(2439614, 1)) { cm.dispose(); return; }
     equipment = cm.getGenesisWeaponChoices();
     if (equipment.length == 0) { cm.sendOk("当前职业尚无可领取的创世武器。"); cm.dispose(); return; }
-    var menu = "请选择封印的创世武器。
-";
-    for (var i = 0; i < equipment.length; i++) menu += "#L" + i + "##i" + equipment[i] + "# #z" + equipment[i] + "##l
-";
+    var menu = "请选择封印的创世武器。\r\n";
+    for (var i = 0; i < equipment.length; i++) menu += "#L" + i + "##i" + equipment[i] + "# #z" + equipment[i] + "##l\r\n";
     cm.sendSimple(menu);
 }
 function action(mode, type, selection) {

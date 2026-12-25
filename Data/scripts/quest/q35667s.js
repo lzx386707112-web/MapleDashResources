@@ -1,5 +1,6 @@
 var phase = 0;
 function start(mode, type, selection) {
+    if (phase == 1) { action(mode, type, selection); return; }
     if (mode != 1 || phase != 0) { qm.dispose(); return; }
     phase = 1;
     qm.sendAcceptDecline(qm.getQuestText(35667, 1));

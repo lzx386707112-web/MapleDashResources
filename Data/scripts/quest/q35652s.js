@@ -1,5 +1,6 @@
 var phase = 0;
 function start(mode, type, selection) {
+    if (phase == 1) { action(mode, type, selection); return; }
     if (mode != 1 || phase != 0) { qm.dispose(); return; }
     phase = 1;
     qm.sendAcceptDecline(qm.getQuestText(35652, 1));
@@ -10,8 +11,7 @@ function action(mode, type, selection) {
     if (qm.getQuestStatus(35652) == 0 && !qm.startDataQuest(35652)) { qm.dispose(); return; }
     if (qm.getQuestStatus(35652) != 1) { qm.dispose(); return; }
     if (qm.getQuestProgressInt(35652, "boxGranted") == 1) {
-        var weapon = qm.getQuestProgressInt(35652, "sealedWeapon");
-        if (!qm.haveItem(2439614, 1) && weapon > 0 && qm.haveItem(weapon, 1)) qm.completeDataQuest(35652);
+        if (!qm.haveItem(2439614, 1) && qm.hasSealedGenesisWeapon()) qm.completeDataQuest(35652);
         qm.dispose(); return;
     }
     if (!qm.haveItem(2439614, 1)) {

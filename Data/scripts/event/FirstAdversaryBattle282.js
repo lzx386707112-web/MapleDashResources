@@ -225,7 +225,8 @@ function changeOrder(eim, delta) {
 function damageOrder(eim) {
     var phase = eim.getProperty("phase");
     if (phase != "p1" && phase != "p2" && phase != "p3") return parseInt(eim.getProperty("order"));
-    return changeOrder(eim, -HitOrderLoss);
+    var loss = eim.getProperty("destinyChallengeQuest") == "35880" ? HitOrderLoss * 1.5 : HitOrderLoss;
+    return changeOrder(eim, -loss);
 }
 
 function guardSuccess(eim, matched) {
