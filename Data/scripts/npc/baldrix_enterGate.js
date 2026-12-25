@@ -1,4 +1,5 @@
 var pending = false;
+var choosingDestiny = false;
 function start() {
     if (cm.getMapId() != 410013608 || cm.getEventInstance()) { cm.dispose(); return; }
     pending = true;
@@ -6,10 +7,24 @@ function start() {
 }
 function action(mode, type, selection) {
     if (!pending) return;
+    var challenge = 0;
+    var practiceChoice = false;
+    if (choosingDestiny) {
+        choosingDestiny = false;
+        if (mode != 1 || selection < 0 || selection > 2) { pending = false; cm.dispose(); return; }
+        challenge = selection == 0 ? 0 : 35882;
+        practiceChoice = selection == 2;
+        selection = 2;
+    } else if (mode == 1 && selection == 2 && cm.getQuestStatus && cm.getQuestStatus(35882) == 1 && cm.getLevel() >= 275 && (!cm.getParty() || cm.getParty().getMembers().size() == 1)) {
+        choosingDestiny = true;
+        cm.sendSimple(cm.getQuestText(35882, 1) + "\r\n#L0#普通入场#l\r\n#L1#命运挑战#l\r\n#L2#命运挑战（练习）#l");
+        return;
+    }
     pending = false;
     if (mode != 1 || (selection != 1 && selection != 2) || cm.getMapId() != 410013608 || cm.getEventInstance()) { cm.dispose(); return; }
     if (cm.getLevel() < 290) { cm.sendOk("等級不足，無法挑戰此難度。"); cm.dispose(); return; }
     var party = cm.getParty();
+    if (challenge && (cm.getQuestStatus(challenge) != 1 || party && party.getMembers().size() != 1)) { cm.dispose(); return; }
     if (party && !cm.isLeader()) { cm.sendOk("請讓組隊長申請進入。"); cm.dispose(); return; }
     if (party) {
         var members = party.getMembers();
@@ -19,8 +34,8 @@ function action(mode, type, selection) {
             if (member.getMapId() != cm.getMapId() || member.getLevel() < 290) { cm.sendOk("請確認所有隊員都在此地圖，且符合等級要求。"); cm.dispose(); return; }
         }
     }
-    var practice = cm.isBossPractice ? cm.isBossPractice() : false;
-    var started = cm.startBaldrixBattle(selection - 1, practice);
+    var practice = challenge ? practiceChoice : cm.isBossPractice ? cm.isBossPractice() : false;
+    var started = cm.startBaldrixBattle(selection - 1, practice, challenge);
     if (cm.clearBossPractice) cm.clearBossPractice();
     if (!started) { cm.sendOk("現在無法進入，請稍後再試。"); cm.dispose(); return; }
     cm.dispose();

@@ -126,6 +126,10 @@ function monsterKilled(mob, eim, hasKiller) {
     } else if (phase == "p3" && id == boss + 12) {
         eim.setProperty("phase", "transition3");
         eim.getMapInstance(lane + 200).killAllMonsters();
+        if (eim.getProperty("practice") == "1") {
+            eim.disposeIfPlayerBelow(100, 410007025);
+            return;
+        }
         eim.setBossCleared();
         eim.restartEventTimer(300000);
         eim.schedule("enterReward", 12000);

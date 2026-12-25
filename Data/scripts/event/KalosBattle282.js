@@ -79,6 +79,10 @@ function monsterKilled(mob, eim, hasKiller) {
     } else if (phase == "p2" && mob.getId() == boss + 2) {
         eim.setProperty("phase", "transition2");
         eim.getMapInstance(lane + 60).killAllMonsters();
+        if (eim.getProperty("practice") == "1") {
+            eim.disposeIfPlayerBelow(100, 410005005);
+            return;
+        }
         eim.setBossCleared();
         eim.schedule("enterReward", parseInt(eim.getProperty("transitionDelay")));
     }
