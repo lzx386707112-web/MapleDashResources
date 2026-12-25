@@ -1,12 +1,21 @@
+var next = 0;
 function start(mode, type, selection) {
+    if (next > 0) {
+        var id = next;
+        next = -1;
+        if (mode == 1) qm.openGenesisStage(id);
+        qm.dispose(); return;
+    }
+    if (next < 0) { qm.dispose(); return; }
     if (mode == 1) {
         if (qm.claimDestinyCoupons) qm.claimDestinyCoupons();
-        var current = 35852;
-        while (current < 35857 && qm.getQuestStatus(current) == 2) current++;
+        var current = qm.nextGenesisStage();
+        if (current <= 0) { qm.sendOk(qm.getQuestText(35857, 2)); qm.dispose(); return; }
+        next = current;
         var points = qm.getQuestProgressInt(35858, "point", 0);
         var cost = qm.getQuestRequiredProgress(current, "point");
-        qm.sendOk(qm.getQuestText(current, qm.getQuestStatus(current)) + "\r\n" + points + (cost ? " / " + cost : ""));
+        qm.sendAcceptDecline(qm.getQuestText(current, qm.getQuestStatus(current)) + "\r\n" + points + (cost ? " / " + cost : ""));
     }
-    qm.dispose();
+    if (next <= 0) qm.dispose();
 }
 function action(mode, type, selection) { qm.dispose(); }

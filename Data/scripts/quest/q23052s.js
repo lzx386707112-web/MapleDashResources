@@ -1,51 +1,39 @@
 var questId = 23052;
-var sourceJob = 3211;
-var targetJob = 3212;
-var speeches = {"0": ["與#p2151001#一起回到了我們的地下本部。#p2151001#是否已經恢復了呢？與#b#p2151001##k對話。"], "1": ["#p2151001#的體力全都恢復了，但他說已經沒自信能贏你了，並且將他所會的最強技能傳授給你。他表示雖然連他自己也無法完美施展那項技能，但他認為你應該能辦到…\r\n\r\n成為一名符合他期望的末日反抗軍吧！\r\n將黑色翅膀趕出村子，找回自由與和平吧！\r\n\r\n"]};
-var accepted = [];
-var rejectedAnswer = "";
-var finishing = false;
+var speeches = [[{"text": "你已和 Brighton 一起回到了地下基地。去和 Brighton 谈谈，看看他是否完全康复。"}], [{"text": "Brighton 说他已完全康复，但怀疑你已经彻底超越了他。他把最强的一门技能传授给你——那门技能强大到连他自己都从未掌握。\r\n\r\n成为不辜负他期望的反抗者成员吧。\r\n把黑翼赶出小镇，寻回和平！"}]];
+var phase = -1;
 var page = 0;
-var waiting = false;
 function show() {
-    var lines = speeches[finishing ? "1" : "0"];
-    if (finishing && questId == 23005 && page == 0) { qm.sendSimple(lines[page]); return; }
-    if (page < lines.length - 1) qm.sendNext(lines[page]);
-    else qm.sendAcceptDecline(lines[page]);
+    var lines = speeches[phase];
+    var line = lines[page];
+    if (line.feedback) qm.sendSimple(line.text);
+    else if (page + 1 < lines.length) qm.sendNext(line.text);
+    else qm.sendAcceptDecline(line.text);
 }
-function begin(mode) {
-    if (waiting) { action(mode, 0, 0); return; }
-    var state = qm.getQuestStatus(questId);
-    if ((finishing ? state != 1 : state != 0) || (sourceJob && qm.getJobId() != sourceJob)) {
-        qm.dispose(); return;
-    }
-    waiting = true;
-    page = 0;
+function begin(next, mode, type, selection) {
+    if (phase == next) { action(mode, type, selection); return; }
+    if (phase != -1 || qm.getQuestStatus(questId) != next) { qm.dispose(); return; }
+    phase = next;
     show();
 }
-function start(mode, type, selection) { begin(mode); }
-function end(mode, type, selection) { finishing = true; begin(mode); }
+function start(mode, type, selection) { begin(0, mode, type, selection); }
+function end(mode, type, selection) { begin(1, mode, type, selection); }
 function action(mode, type, selection) {
-    if (!waiting || mode != 1) { waiting = false; qm.dispose(); return; }
-    if (finishing && questId == 23005 && page == 0 && (type != 4 || selection != 1)) {
-        waiting = false;
-        qm.sendOk(rejectedAnswer);
+    if (phase < 0 || mode != 1 || qm.getQuestStatus(questId) != phase) { phase = -2; qm.dispose(); return; }
+    var lines = speeches[phase];
+    var line = lines[page];
+    if (line.feedback && (type != 4 || selection != line.answer)) {
+        phase = -2;
+        if (line.feedback[selection]) qm.sendOk(line.feedback[selection]);
         qm.dispose(); return;
     }
-    var lines = speeches[finishing ? "1" : "0"];
-    if (page < lines.length - 1) { page++; show(); return; }
-    waiting = false;
-    var state = qm.getQuestStatus(questId);
-    if ((finishing ? state != 1 : state != 0) || (sourceJob && qm.getJobId() != sourceJob)) {
-        qm.dispose(); return;
+    if (++page < lines.length) { show(); return; }
+    var completing = phase == 1;
+    phase = -2;
+    if (!completing) {
+        if (!qm.startDataQuest(questId)) { qm.dispose(); return; }
     }
-    if (finishing) {
-        if (qm.completeDataQuest(questId)) {
-            if (targetJob) qm.changeJobById(targetJob);
-            qm.sendOk(qm.getQuestText(questId, 2));
-        }
-    } else if (qm.startDataQuest(questId)) {
-        qm.sendOk(accepted.length ? accepted.join("\r\n\r\n") : qm.getQuestText(questId, 1));
-    }
+    if (completing || questId == 23052) {
+        if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
+    } else qm.sendOk(qm.getQuestText(questId, 1));
     qm.dispose();
 }

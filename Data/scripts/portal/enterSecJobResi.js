@@ -1,5 +1,6 @@
 function enter(pi) {
     if (pi.getMapId() != 310000000 || pi.getJobId() != 3200 || pi.getQuestStatus(23023) != 1) return false;
-    pi.warp(931000100, 0);
+    if (pi.haveItem(4032737, 1)) return false;
+    pi.openNpc(2151001, "ResistanceAirport282");
     return true;
 }

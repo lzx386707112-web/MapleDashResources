@@ -1,51 +1,39 @@
 var questId = 23107;
-var sourceJob = 0;
-var targetJob = 0;
-var speeches = {"0": ["我現在是末日反抗軍！末日反抗軍該做哪些事呢？去問問#b#p2151001##k吧。"], "1": ["#p2151001#叫你去向#b末日反抗軍#p2151003##k領取任務。與任務相關的部分似乎全都由她負責。前往#b地下總部#k向#p2151003#詢問任務的相關內容。"]};
-var accepted = [];
-var rejectedAnswer = "";
-var finishing = false;
+var speeches = [[{"text": "现在你是反抗者的一员了！想知道反抗者成员都做些什么，就去问 Brighton 吧。"}], [{"text": "Brighton 让你去找反抗者的 Claudine 领取任务。去地下基地找 Claudine，问问任务的事。"}]];
+var phase = -1;
 var page = 0;
-var waiting = false;
 function show() {
-    var lines = speeches[finishing ? "1" : "0"];
-    if (finishing && questId == 23005 && page == 0) { qm.sendSimple(lines[page]); return; }
-    if (page < lines.length - 1) qm.sendNext(lines[page]);
-    else qm.sendAcceptDecline(lines[page]);
+    var lines = speeches[phase];
+    var line = lines[page];
+    if (line.feedback) qm.sendSimple(line.text);
+    else if (page + 1 < lines.length) qm.sendNext(line.text);
+    else qm.sendAcceptDecline(line.text);
 }
-function begin(mode) {
-    if (waiting) { action(mode, 0, 0); return; }
-    var state = qm.getQuestStatus(questId);
-    if ((finishing ? state != 1 : state != 0) || (sourceJob && qm.getJobId() != sourceJob)) {
-        qm.dispose(); return;
-    }
-    waiting = true;
-    page = 0;
+function begin(next, mode, type, selection) {
+    if (phase == next) { action(mode, type, selection); return; }
+    if (phase != -1 || qm.getQuestStatus(questId) != next) { qm.dispose(); return; }
+    phase = next;
     show();
 }
-function start(mode, type, selection) { begin(mode); }
-function end(mode, type, selection) { finishing = true; begin(mode); }
+function start(mode, type, selection) { begin(0, mode, type, selection); }
+function end(mode, type, selection) { begin(1, mode, type, selection); }
 function action(mode, type, selection) {
-    if (!waiting || mode != 1) { waiting = false; qm.dispose(); return; }
-    if (finishing && questId == 23005 && page == 0 && (type != 4 || selection != 1)) {
-        waiting = false;
-        qm.sendOk(rejectedAnswer);
+    if (phase < 0 || mode != 1 || qm.getQuestStatus(questId) != phase) { phase = -2; qm.dispose(); return; }
+    var lines = speeches[phase];
+    var line = lines[page];
+    if (line.feedback && (type != 4 || selection != line.answer)) {
+        phase = -2;
+        if (line.feedback[selection]) qm.sendOk(line.feedback[selection]);
         qm.dispose(); return;
     }
-    var lines = speeches[finishing ? "1" : "0"];
-    if (page < lines.length - 1) { page++; show(); return; }
-    waiting = false;
-    var state = qm.getQuestStatus(questId);
-    if ((finishing ? state != 1 : state != 0) || (sourceJob && qm.getJobId() != sourceJob)) {
-        qm.dispose(); return;
+    if (++page < lines.length) { show(); return; }
+    var completing = phase == 1;
+    phase = -2;
+    if (!completing) {
+        if (!qm.startDataQuest(questId)) { qm.dispose(); return; }
     }
-    if (finishing) {
-        if (qm.completeDataQuest(questId)) {
-            if (targetJob) qm.changeJobById(targetJob);
-            qm.sendOk(qm.getQuestText(questId, 2));
-        }
-    } else if (qm.startDataQuest(questId)) {
-        qm.sendOk(accepted.length ? accepted.join("\r\n\r\n") : qm.getQuestText(questId, 1));
-    }
+    if (completing || questId == 23052) {
+        if (qm.completeDataQuest(questId)) qm.sendOk(qm.getQuestText(questId, 2));
+    } else qm.sendOk(qm.getQuestText(questId, 1));
     qm.dispose();
 }
