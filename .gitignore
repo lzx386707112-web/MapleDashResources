@@ -8,6 +8,7 @@
 .backup/
 .bake-backup/
 backup-sound-dedup/
+backups/
 staging/
 
 
