@@ -35,8 +35,8 @@ function start(){
     if(!quest){cm.sendOk("本能寺之战尚未结束。请从任务列表继续「怪物之夜」。");cm.dispose();return;}
     if(quest>=68534&&cm.getLevel()<15){cm.sendOk("幸盛：先在附近继续训练，达到15级后再一起前往红叶冈。");cm.dispose();return;}
     var map=cm.getMapId();
-    if(map!=home[quest]&&map!=battle[quest]){cm.warp(home[quest],0);save();cm.dispose();return;}
-    if(quest>=68535&&cm.getNpc()!=currentNpc()){cm.openNpc(currentNpc(),"KannaStory282");return;}
+    if(quest==68534&&!cm.isQuestStarted(quest)&&cm.getCharacterExtendValue("kannaGatheringEntered282")!="1"){cm.sendOk("幸盛：从陌生丘陵右上方的传送门出发，一起前往红叶冈。");cm.dispose();return;}
+    if(map!=home[quest]&&map!=battle[quest]&&!(quest==68534&&map==874010017)){cm.warp(home[quest],0);save();cm.dispose();return;}
     if(cm.isQuestStarted(quest)){
         if(quest==68531){phase="equipment";cm.sendNext(equipmentText());return;}
         if(quest==68532&&cm.haveItem(4037454,1)){phase="finish";lines=["幸盛：辛苦了，把织田斥候的侦察日志交给我吧。"];present();return;}
