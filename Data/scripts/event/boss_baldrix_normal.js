@@ -22,6 +22,8 @@ var members;
 var endTime;
 var practiceMode;
 var clear = false;
+var currentPhase = 0;
+var clearedPhase = 0;
 var BOSS_LOG;
 var damageAccu = {};
 var damageAll = 0;
@@ -75,13 +77,17 @@ function logClear(mob) {
 
 function mobDied(mob) {
     let id = mob.getDataId();
-    if (isPhaseBoss(BOSS_1, id)) {
+    if (currentPhase != clearedPhase + 1) return;
+    if (currentPhase == 1 && isPhaseBoss(BOSS_1, id)) {
+        clearedPhase = 1;
         if (!practiceMode) logClear(mob);
         event.startTimer("To_Intro2", 500);
-    } else if (isPhaseBoss(BOSS_2, id)) {
+    } else if (currentPhase == 2 && isPhaseBoss(BOSS_2, id)) {
+        clearedPhase = 2;
         if (!practiceMode) logClear(mob);
         event.startTimer("To_Intro3", 500);
-    } else if (id == BOSS_3 && !clear) {
+    } else if (currentPhase == 3 && id == BOSS_3 && !clear) {
+        clearedPhase = 3;
         clear = true;
         if (!practiceMode) {
             logClear(mob);
@@ -98,6 +104,7 @@ function warpAll(map) {
 function removePlayer(playerId, changeMap) {
     for (let i = 0; i < members.length; i++) {
         if (members[i].getCharacterId() == playerId) {
+            members[i].cancelDebuff(237, 1);
             members[i].setEvent(null);
             if (changeMap) members[i].changeMap(EXIT_MAP, 0);
             members.splice(i, 1);
@@ -113,11 +120,11 @@ function playerDisconnected(stage) {
 
 function playerChangedMap(stage, destination) {
     let id = destination.getId();
+    currentPhase = phaseOfMap(id);
     if (id == PHASE_1_DIR || id == PHASE_1_A || id == PHASE_1_B || id == PHASE_1_C || id == PHASE_2_DIR
         || id == PHASE_2_A || id == PHASE_2_B || id == PHASE_2_C || id == PHASE_3_DIR || id == PHASE_3 || id == REWARD) {
         stage.showTimer((endTime - new Date().getTime()) / 1000);
     } else {
-        stage.cancelDebuff(237, 1);
         removePlayer(stage.getCharacterId(), false);
     }
 }
@@ -166,6 +173,9 @@ function timerExpired(key) {
 function deinit() {
     let maps = [PHASE_1_A, PHASE_1_B, PHASE_1_C, PHASE_2_A, PHASE_2_B, PHASE_2_C, PHASE_3];
     for (let i = 0; i < maps.length; i++) event.getMap(maps[i]).endEvent();
-    for (let i = 0; i < members.length; i++) members[i].setEvent(null);
+    for (let i = 0; i < members.length; i++) {
+        members[i].cancelDebuff(237, 1);
+        members[i].setEvent(null);
+    }
     if (!practiceMode) event.updateAllUserBossClear(LOG_BOSS, clear);
 }
