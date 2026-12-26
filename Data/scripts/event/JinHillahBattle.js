@@ -1,10 +1,9 @@
 var minPlayers = 1, maxPlayers = 6;
 var minLevel = 250, maxLevel = 275;
 
-var entryMap = 450010500;
+var entryMap = 450010900;
 var exitMap = 450011990;
-var minMapId = 450010500, maxMapId = 450010500;
-var eventTime = 20;
+var eventTime = 30;
 
 const JinHillah = Java.type('org.gms.server.life.HillahBattle282');
 
@@ -46,7 +45,11 @@ function playerEntry(eim, player) {
 }
 
 function changedMap(eim, player, mapid) {
-    if (mapid < minMapId || mapid > maxMapId) {
+    var difficulty = eim.getIntProperty("difficulty");
+    var allowed = difficulty == 1
+        ? mapid == 450010400 || mapid == 450010500 || mapid == 450010550
+        : mapid == 450010900 || mapid == 450010930 || mapid == 450010950;
+    if (!allowed) {
         eim.unregisterPlayer(player);
         eim.dropMessage(5, "[远征队] 你离开了真‧希拉的战斗场地。");
     }
@@ -63,8 +66,7 @@ function monsterKilled(mob, eim) {}
 
 function monsterValue(eim, mobId) {
     switch (mobId) {
-        case 8880405: case 8880410: case 8880420: case 8880425:
-        case 8880403: case 8880404: case 8880408: case 8880409:
+        case 8880450: case 8880410: case 8950120: case 8950121:
             return 1;
         default:
             return 0;
