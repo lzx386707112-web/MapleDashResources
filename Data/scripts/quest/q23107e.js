@@ -1,5 +1,5 @@
 var questId = 23107;
-var speeches = [[{"text": "现在你是反抗者的一员了！想知道反抗者成员都做些什么，就去问 Brighton 吧。"}], [{"text": "Brighton 让你去找反抗者的 Claudine 领取任务。去地下基地找 Claudine，问问任务的事。"}]];
+var speeches = [[{"text": "现在你是反抗者的一员了！想知道反抗者成员都做些什么，就去问 布莱顿 吧。"}], [{"text": "布莱顿 让你去找反抗者的 克劳丁 领取任务。去地下基地找 克劳丁，问问任务的事。"}]];
 var phase = -1;
 var page = 0;
 function show() {
