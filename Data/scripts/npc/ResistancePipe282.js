@@ -1,6 +1,7 @@
 var waiting = false;
 function eligible() {
-    return cm.getMapId() == 310000000 && cm.getJobId() == 3000 && cm.getQuestStatus(23010) == 1;
+    var job = cm.getJobId();
+    return cm.getMapId() == 310000000 && (job == 3000 || job == 3001) && cm.getQuestStatus(23010) == 1;
 }
 function start() {
     if (!eligible()) { cm.dispose(); return; }
