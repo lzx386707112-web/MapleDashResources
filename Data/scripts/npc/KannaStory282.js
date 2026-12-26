@@ -54,6 +54,12 @@ function start(){
     lines=dialogue[quest];page=0;present();
 }
 function finish(){
+    if(quest>=68534&&quest<=68536){
+        var required=cm.getQuestRequiredMobs(quest);
+        if(required.length==0){cm.dispose();return;}
+        for(var i=0;i<required.length;i++)if(cm.getQuestProgressInt(quest,""+required[i].mob)<required[i].count){cm.sendOk("请先完成战斗目标，再继续剧情。");cm.dispose();return;}
+        cm.setQuestProgress(cm.getQuestProgressRecord(quest),"end","2");
+    }
     if(!cm.completeDataQuest(quest)){cm.sendOk(quest==68531?equipmentText():"还没有满足任务目标，请完成后再来。");cm.dispose();return;}
     save();
     var instance=cm.getPlayer().getEventInstance();
