@@ -8,7 +8,7 @@ function kannaReady() {
 }
 
 function start(mode, type, selection) {
-    if (!kannaReady()) { waiting = false; qm.dispose(); return; }
+    if (!kannaReady()) { waiting = false; qm.sendOk("请先完成「再次来临的清晨」，再继续这项剧情任务。"); qm.dispose(); return; }
     if (waiting) {
         action(mode, type, selection);
         return;
@@ -23,7 +23,7 @@ function start(mode, type, selection) {
 }
 
 function end(mode, type, selection) {
-    if (!kannaReady()) { waiting = false; qm.dispose(); return; }
+    if (!kannaReady()) { waiting = false; qm.sendOk("请先完成「再次来临的清晨」，再继续这项剧情任务。"); qm.dispose(); return; }
     if (waiting) {
         action(mode, type, selection);
         return;
@@ -38,7 +38,7 @@ function end(mode, type, selection) {
 }
 
 function action(mode, type, selection) {
-    if (!kannaReady()) { waiting = false; qm.dispose(); return; }
+    if (!kannaReady()) { waiting = false; qm.sendOk("请先完成「再次来临的清晨」，再继续这项剧情任务。"); qm.dispose(); return; }
     if (mode != 1 || !waiting) {
         waiting = false;
         qm.dispose();
