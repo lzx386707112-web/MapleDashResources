@@ -66,6 +66,12 @@ function monsterValue(eim, id) {
     var players = eim.getPlayers();
     for (var i = 0; i < players.size(); i++) {
         var api = players.get(i).getAbstractPlayerInteraction();
+        if (eim.getProperty("practice") != "1" && api.getQuestStatus(15096) == 1) {
+            var target = "8920006";
+            var limit = parseInt(api.getQuestRequiredProgress(15096, target));
+            var progress = api.getQuestProgressInt(15096, target);
+            if (progress < limit) api.setQuestProgress(15096, target, "" + (progress + 1));
+        }
         if (api.getQuestStatus(30011) == 1) api.setQuestProgress(30011, "clear", "clear");
         if (api.getQuestStatus(30019) == 1) api.setQuestProgress(30019, "clear", "clear");
     }
