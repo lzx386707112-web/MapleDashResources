@@ -54,6 +54,7 @@ function start(){
     lines=dialogue[quest];page=0;present();
 }
 function finish(){
+    if(quest==68531)cm.setQuestProgress(cm.getQuestProgressRecord(quest),"end","2");
     if(quest>=68534&&quest<=68536){
         var required=cm.getQuestRequiredMobs(quest);
         if(required.length==0){cm.dispose();return;}
