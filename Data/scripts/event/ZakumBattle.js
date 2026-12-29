@@ -187,13 +187,15 @@ function monsterValue(eim, mobId) {
 
 function playerUnregistered(eim, player) {
     if (eim.isEventCleared()) {
-        em.completeQuest(player, 100200, 2030010);
+        var api = player.getAbstractPlayerInteraction();
+        if (api.isQuestStarted(100200)) api.completeQuest(100200);
     }
 }
 
 function playerExit(eim, player) {
     eim.unregisterPlayer(player);
     player.changeMap(exitMap, 0);
+    eim.disposeIfPlayerBelow(1, exitMap);
 }
 
 function end(eim) {

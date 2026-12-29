@@ -49,6 +49,7 @@ function changedMap(eim, player, mapid) {
     if (mapid < minMapId || mapid > maxMapId) {
         eim.unregisterPlayer(player);
         eim.dropMessage(5, "[远征队] 你离开了威尔的战斗场地。");
+        eim.disposeIfPlayerBelow(1, exitMap);
     }
 }
 
@@ -75,6 +76,7 @@ function monsterKilled(mob, eim) {}
 
 function playerExit(eim, player) {
     eim.unregisterPlayer(player);
+    eim.disposeIfPlayerBelow(1, exitMap);
     player.changeMap(exitMap, 0);
 }
 

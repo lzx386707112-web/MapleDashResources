@@ -175,15 +175,10 @@ function monsterValue(eim, mobId) {
     return 1;
 }
 
-function playerUnregistered(eim, player) {
-    if (eim.isEventCleared()) {
-        em.completeQuest(player, 100200, 2030010);
-    }
-}
-
 function playerExit(eim, player) {
     eim.unregisterPlayer(player);
     player.changeMap(exitMap, 0);
+    eim.disposeIfPlayerBelow(1, exitMap);
 }
 
 function end(eim) {

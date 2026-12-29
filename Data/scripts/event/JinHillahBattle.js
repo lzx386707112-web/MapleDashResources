@@ -52,6 +52,7 @@ function changedMap(eim, player, mapid) {
     if (!allowed) {
         eim.unregisterPlayer(player);
         eim.dropMessage(5, "[远征队] 你离开了真‧希拉的战斗场地。");
+        eim.disposeIfPlayerBelow(1, exitMap);
     }
 }
 
@@ -75,6 +76,7 @@ function monsterValue(eim, mobId) {
 
 function playerExit(eim, player) {
     eim.unregisterPlayer(player);
+    eim.disposeIfPlayerBelow(1, exitMap);
     player.changeMap(exitMap, 0);
 }
 

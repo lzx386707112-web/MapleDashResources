@@ -3,7 +3,6 @@ var minLevel = 255, maxLevel = 275;
 
 var entryMap = 450012210;
 var exitMap = 450012200;
-var minMapId = 450012200, maxMapId = 450012650;
 var eventTime = 30;
 
 const DunkelBattle = Java.type('org.gms.server.life.DunkelBattle282');
@@ -46,9 +45,10 @@ function playerEntry(eim, player) {
 }
 
 function changedMap(eim, player, mapid) {
-    if (mapid < minMapId || mapid > maxMapId) {
+    if (mapid != 450012210 && mapid != 450012250 && mapid != 450012600 && mapid != 450012650) {
         eim.unregisterPlayer(player);
         eim.dropMessage(5, "[远征队] 你离开了顿凯尔的战斗场地。");
+        eim.disposeIfPlayerBelow(1, exitMap);
     }
 }
 
@@ -73,6 +73,7 @@ function monsterValue(eim, mobId) {
 
 function playerExit(eim, player) {
     eim.unregisterPlayer(player);
+    eim.disposeIfPlayerBelow(1, exitMap);
     player.changeMap(exitMap, 0);
 }
 
