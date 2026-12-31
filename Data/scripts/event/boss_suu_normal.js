@@ -39,7 +39,7 @@ function init(attachment) {
         event.getMap(PHASE_1).setOverrideFirstEnter("suu_normal_1phase_pre");
         event.getMap(PHASE_2).setOverrideFirstEnter("suu_normal_2phase_pre");
         event.getMap(PHASE_3).setOverrideFirstEnter("suu_normal_3phase_pre");
-        event.getMap(PHASE_4).setOverrideFirstEnter("first_suuReward_normal");
+        event.getMap(PHASE_4).setOverrideFirstEnter("first_suuReward_Normal");
 
         event.startTimer("kick", 30 * 60 * 1000);
         endTime = new Date().getTime() + 30 * 60 * 1000;
