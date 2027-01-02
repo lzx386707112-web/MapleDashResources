@@ -69,7 +69,7 @@ function action(mode, type, selection) {
                 cm.gainItem(4031012);
             }
 
-            cm.warp(106010000, 9);
+            cm.warp(104020000, "hene00");
             cm.dispose();
         }
     }

@@ -52,8 +52,8 @@ function start() {
             actionx["2ndJob"] = true;
             if (cm.haveItem(4031012)) {
                 cm.sendNext("哈哈...我知道你会轻松通过那个测试的。我承认，你是一个很棒的弓箭手。我会让你比现在强大得多。不过，在那之前...你需要选择给你的两条路中的一条。这对你来说会是一个艰难的决定，但是...如果有任何问题需要问，请尽管问吧。");
-            } else if (cm.haveItem(4031011)) {
-                cm.sendOk("去找#b#p1072002##k。");
+            } else if (cm.haveItem(4031010) || cm.isQuestStarted(100001)) {
+                cm.sendOk("请去六岔路口，在通往射手村的传送门右边找#b#p1072002##k。");
                 cm.dispose();
             } else {
                 cm.sendYesNo("嗯...自从上次见到你以来，你长大了许多。我再也看不到以前那个软弱的家伙，而是看起来更像一个弓箭手了。那么，你觉得呢？难道你不想变得更加强大吗？通过一个简单的测试，我就可以帮你实现。你想试试吗？");
@@ -164,7 +164,7 @@ function action(mode, type, selection) {
                     if (!cm.haveItem(4031010)) {
                         cm.gainItem(4031010, 1);
                     }
-                    cm.sendNextPrev("请将这封信交给射手村附近的#b#p1072002##k。她正在代替我担任教练的工作。把信交给她，她会代替我测试你。祝你好运。");
+                    cm.sendNextPrev("请把这封信交给六岔路口的#b#p1072002##k。她就在通往射手村的传送门右边，会代替我测试你。祝你好运！");
                     cm.dispose();
                 } else {
                     cm.sendNext("请在你的背包中腾出一些空间。");
